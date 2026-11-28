@@ -30,6 +30,14 @@ Codex expanded the formulation for team review with conditional equations
 for skill requirements, overtime, and deferral, plus an explicit mapping
 to the draft workbook and controlled changes for each scenario.
 
+## Independent solution checker
+
+Joshua used Codex to implement the baseline assignment checker for #19
+and to add sample results and regression tests. The sample results matched
+the independently enumerated hand example, and tests detected deliberately
+invalid assignments, costs, and status claims. Checks against the project
+solver are pending.
+
 ## Contributions to complete during the project
 
 | Member | Major AI tools and assistance | How important outputs were verified |
