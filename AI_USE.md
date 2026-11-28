@@ -20,6 +20,15 @@ as such and are not counted as a second human's review or another teammate's wor
 The reviewer never writes code or modifies project files. Its Windows runtime must
 be separately configured and verified; repository documentation is not installation.
 
+## Model and verification report draft
+
+Josh used OpenAI Codex to draft the mathematical model and verification
+sections from [PR #35](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/35)
+and [PR #36](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/36).
+Codex checked the notation against the formulation and reran the hand
+enumeration, sample-result checker, and regression tests. Josh will compare
+the draft with Izzy's project solver outputs when those are available.
+
 ## Contributions to complete during the project
 
 | Member | Major AI tools and assistance | How important outputs were verified |

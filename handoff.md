@@ -3,6 +3,22 @@
 The public repository foundation is ready for team implementation. Start at the
 [README](README.md) and [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Model and verification sections
+
+- Issue #20 draft on branch `codex/20-model-verification-report` is in
+  [Josh's report sections](reports/sections/josh-model-and-verification.md).
+  It uses the formulation from PR #35 and independent checks from PR #36.
+- Reran `uv run --locked python scripts/check_hand_example.py` (3/3 cases),
+  `uv run --locked python scripts/check_solution_example.py` (4/4 sample
+  results), and `uv run --locked pytest -q` (24 passed) in the formulation
+  worktree with the checker changes.
+- The draft includes a table for Izzy's project solver results. Josh and Izzy
+  will add the observed status, assignments, and independently recomputed cost
+  before report integration. The team still needs to confirm the optional
+  skill, capacity, overtime, and deferral rules.
+
+## Repository setup
+
 - Scope: repository layout, guidance, dependencies, CI/release workflow, planning,
   security controls, and the disclosed AI reviewer policy.
 - Planning: six parent issues, 26 native sub-issues, nine dated milestones, and
