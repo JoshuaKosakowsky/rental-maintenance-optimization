@@ -20,6 +20,16 @@ as such and are not counted as a second human's review or another teammate's wor
 The reviewer never writes code or modifies project files. Its Windows runtime must
 be separately configured and verified; repository documentation is not installation.
 
+## Formulation and hand-check draft
+
+Joshua used OpenAI Codex to draft the baseline equations and a small synthetic
+verification fixture. Codex wrote the independent example checker and ran it
+to cross-check the expected outcomes by exhaustive enumeration. Josh's hand
+review and comparison with the project optimizer are pending.
+Codex expanded the formulation for team review with conditional equations
+for skill requirements, overtime, and deferral, plus an explicit mapping
+to the draft workbook and controlled changes for each scenario.
+
 ## Contributions to complete during the project
 
 | Member | Major AI tools and assistance | How important outputs were verified |

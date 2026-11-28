@@ -3,6 +3,33 @@
 The public repository foundation is ready for team implementation. Start at the
 [README](README.md) and [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Formulation and hand check
+
+- Branch `codex/17-formulation-hand-check` contains the
+  [weekly assignment formulation](docs/formulation.md) for #17 and a
+  [three-job fixture](tests/fixtures/weekly-assignment.md) for #18.
+  The formulation now includes the baseline, draft workbook mapping,
+  scenario changes, and conditional skill, overtime, and deferral equations.
+- Rechecked 3/3 hand cases and 8/8 Gurobi fixture comparisons on the demo
+  branch. A separate hand-case enumeration checked the deferral equation
+  with one mandatory case and one allowed deferral at a sample penalty.
+- Exhaustive enumeration independently checked all four eligible assignment
+  combinations against the worksheet. It confirmed a unique optimum of 155
+  dollars, two optima at 165 dollars after a quote change, and infeasibility
+  after reducing contractor A's hours. It also confirmed the fixed-order
+  greedy dead end.
+- Run `uv run --locked python scripts/check_hand_example.py` to reproduce
+  the three cases. The checker passed all three with the standard library.
+  A deliberately incorrect expected cost returned exit status 1.
+- On Windows, the locked install, Ruff lint and formatting checks, both
+  environment tests, repository checks, and both dependency export checks
+  passed. The fixture comparison with the project solver is pending.
+- Josh reviews the calculation by hand. Dora and Izzy review the equations
+  and input assumptions before implementation. Record the chosen workload,
+  capacity basis, skills, overtime, and deferral in their decision issues.
+
+## Repository setup
+
 - Scope: repository layout, guidance, dependencies, CI/release workflow, planning,
   security controls, and the disclosed AI reviewer policy.
 - Planning: six parent issues, 26 native sub-issues, nine dated milestones, and

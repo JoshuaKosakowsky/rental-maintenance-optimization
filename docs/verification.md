@@ -1,8 +1,10 @@
 # Verification plan and evidence
 
-Josh leads independent verification with Izzy. No rental-maintenance model results
-have been verified yet. `tests/test_environment.py` only checks Python and a tiny
-Gurobi installation solve.
+Josh leads independent verification with Izzy. The
+[weekly assignment hand check](../tests/fixtures/weekly-assignment.md) records
+the expected assignments and costs for a small test fixture. Comparison
+against the project optimizer is pending implementation. The environment test
+checks Python and a tiny Gurobi installation solve.
 
 ## Required project checks
 
@@ -19,10 +21,10 @@ Gurobi installation solve.
   separately rather than presenting its lower cost as a saving.
 - Verify both scenarios modify exactly the documented inputs and interpret results.
 
-An independent enumeration oracle is a possible additional check: eight jobs and
-three contractors give 3^8 = 6,561 assignments before feasibility filtering.
-Keep this independent of the model's constraint-building code. It is a proposed
-verification technique, not an implemented or completed test.
+Run the [independent hand-example checker](../tests/fixtures/weekly-assignment.md#run-the-check)
+to reproduce the expected outcomes for the three-job fixture. Exhaustive
+enumeration is intended for small cases. Eight jobs and three contractors give
+3^8 = 6,561 combinations before eligibility and capacity filtering.
 
 ## Evidence to record when work is completed
 

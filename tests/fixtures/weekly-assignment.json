@@ -1,0 +1,30 @@
+{
+  "jobs": [
+    {"id": "J1", "hours": 2, "quotes": {"A": 40, "B": 55}},
+    {"id": "J2", "hours": 3, "quotes": {"A": 75}},
+    {"id": "J3", "hours": 1, "quotes": {"A": 35, "B": 25}}
+  ],
+  "capacity": {"A": 4, "B": 4},
+  "cases": [
+    {
+      "name": "Original fixture",
+      "expected_feasible": [
+        {"contractors": ["B", "A", "A"], "cost": 165},
+        {"contractors": ["B", "A", "B"], "cost": 155}
+      ]
+    },
+    {
+      "name": "Tied quote",
+      "quote_changes": {"J3": {"B": 35}},
+      "expected_feasible": [
+        {"contractors": ["B", "A", "A"], "cost": 165},
+        {"contractors": ["B", "A", "B"], "cost": 165}
+      ]
+    },
+    {
+      "name": "Reduced A capacity",
+      "capacity_changes": {"A": 2},
+      "expected_feasible": []
+    }
+  ]
+}
