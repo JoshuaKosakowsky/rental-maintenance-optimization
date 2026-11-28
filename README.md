@@ -114,6 +114,18 @@ Both are generated from `uv.lock`; do not edit them by hand. See
 [reproducibility](docs/reproducibility.md) for regeneration and the future analysis
 run contract. There is no project analysis command yet.
 
+## Validate workbook inputs
+
+```bash
+uv run --locked python -m rental_maintenance.data "path/to/workbook.xlsx"
+```
+
+Pass the base or scenario workbook you want to check. The command reports job,
+contractor, and quote counts, plus jobs without quotes. A malformed input reports
+the workbook and, for table errors, the worksheet, row, and field. The
+[workbook input contract](data/workbook-inputs.md) lists required headers, units,
+and how the loader handles new rows and optional fields.
+
 ## Team and review
 
 | Member | Responsibility |

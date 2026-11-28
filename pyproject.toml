@@ -9,7 +9,7 @@ description = "Track A rental maintenance optimization course project"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
-dependencies = ["gurobipy==13.0.3"]
+dependencies = ["gurobipy==13.0.3", "openpyxl==3.1.5"]
 
 [dependency-groups]
 dev = ["editables==0.6", "hatchling==1.33.0", "pytest==9.2.0", "ruff==0.17.4"]

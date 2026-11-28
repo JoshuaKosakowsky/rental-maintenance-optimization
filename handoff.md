@@ -19,3 +19,21 @@ The public repository foundation is ready for team implementation. Start at the
 - First team decisions: overtime, repair priority, the Thanksgiving writing date,
   and Track A recording details; see scope parent #1. Original dates are preserved.
 - [Setup evidence](docs/repository-setup.md) links checks and live GitHub controls.
+
+## Workbook input code
+
+- Branch `codex/13-workbook-inputs` starts from `main`. The loader and CLI read
+  user-supplied XLSX files using the proposed [workbook contract](data/workbook-inputs.md).
+  The two workbooks from [draft PR #34](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/34)
+  served as verification inputs.
+- On Windows with Python 3.12.14, the locked install, Ruff lint and format
+  checks, 20 pytest tests, repository checks, and dependency export checks
+  passed. Each draft workbook loaded with 42 jobs, 3 contractors, and 77 quotes.
+  The 40 base jobs totaled 165 hours. Contractor C's regular and overtime
+  hours changed from 40 and 20 to zero in the disruption workbook.
+- The loader processed 100,042 jobs, 250 contractors, and 200,084 quotes in
+  about 8 seconds from a 4.54 MiB generated workbook. This measured validation and
+  indexing. Model feasibility and solve time require separate evidence.
+- Agree on the schema and scope before wiring the loader into the model. The
+  loader preserves the draft workload, overtime, and deferral fields for a
+  later runner to interpret.
