@@ -2,15 +2,17 @@
 
 MSBC 5680, Fall 2026 · Track A Optimization Analysis · Dora, Josh, Izzy, and Anete
 
-This project will assign rental-property repairs to qualified contractors at the
-lowest total cost while respecting available hours. The agreed starting scope is
-eight repairs across six houses, three contractors, and one week. The data will
-be synthetic and justified. Exact appointments and travel routing are outside
-the proposal's scope.
+A property manager coordinates 40 maintenance jobs across 20 rental houses in
+one week using three qualified contractor companies. The model minimizes repair
+payments, overtime surcharges, and assumed deferral penalties. Urgent repairs
+are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
+are reported separately from deferral penalties. Data are synthetic; exact
+appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status: repository foundation only.** The dataset, mathematical
-formulation, project optimizer, greedy benchmark, numerical results, and final
-report are team tasks; they are not implemented or verified yet. CI currently
+**Current status: scope documentation update.** Dora reports that synthetic
+inputs and a draft problem/data section have been prepared outside Git. This
+change does not upload them or establish implementation or final verification
+of the model, benchmark, results, or report. CI currently
 checks the development environment and repository safety, including a tiny
 Gurobi installation check. It does not establish that the project is complete.
 
@@ -37,7 +39,7 @@ rental-maintenance-optimization/
 │   └── common/             Small helpers shared by actual callers
 ├── data/
 │   ├── base/               Dora's agreed synthetic base tables
-│   └── scenarios/          Explicit input changes for the two alternatives
+│   └── scenarios/          Explicit scenario and sensitivity input changes
 ├── configs/                Nonsecret run/scenario settings
 ├── tests/
 │   └── fixtures/           Small independently checked verification instances
