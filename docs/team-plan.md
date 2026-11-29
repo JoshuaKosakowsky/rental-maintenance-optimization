@@ -37,9 +37,20 @@ open for team review; no milestone has been shifted automatically.
 
 ## Experiments
 
-1. Greedy benchmark: fixed job order, cheapest qualified contractor with enough
-   remaining hours; report if it cannot complete every job.
-2. Optimized base case: same inputs and restrictions; compare costs only for
-   equivalent completed workloads.
-3. Contractor unavailable: explain reassignments, cost changes, or infeasibility.
-4. Two repairs added: explain cost changes, capacity pressure, or infeasibility.
+1. Greedy benchmark: order by priority then job ID; choose the eligible company
+   with remaining capacity and lowest incremental quote plus marginal overtime
+   surcharge, breaking company ties alphabetically. Defer optional jobs if
+   their penalty is cheaper or no eligible capacity remains. Report mandatory
+   assignment failures; they do not prove model infeasibility.
+2. Optimized base case: 40 jobs, normal availability; compare the same workload
+   and rules, reporting completed/deferred work, cash and total modeled cost.
+3. Contractor C unavailable: set its regular and overtime capacity to zero;
+   keep the base workload and other inputs unchanged.
+4. Two additional urgent repairs: include J41 and J42 with the 40 base jobs
+   under normal availability, not combined with the outage.
+5. Sensitivity: independently reduce and increase optional-job deferral
+   penalties by 25% from the normal base case.
+
+Report assignments, deferred jobs, overtime, repair payments, overtime costs,
+deferral penalties and total objective. Explain workload differences rather than
+treating modeled objective improvements as cash savings.
