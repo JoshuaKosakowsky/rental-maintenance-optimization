@@ -24,7 +24,7 @@ be separately configured and verified; repository documentation is not installat
 
 | Member | Major AI tools and assistance | How important outputs were verified |
 | --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora |
+| Dora | ChatGPT assisted with synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification remain separate tasks |
 | Josh | Foundation assistance described above; add later substantive assistance | Add model/verification evidence as completed |
 | Izzy | To be supplied by Izzy | To be supplied by Izzy |
 | Anete | To be supplied by Anete | To be supplied by Anete |

@@ -19,3 +19,17 @@ The public repository foundation is ready for team implementation. Start at the
 - First team decisions: overtime, repair priority, the Thanksgiving writing date,
   and Track A recording details; see scope parent #1. Original dates are preserved.
 - [Setup evidence](docs/repository-setup.md) links checks and live GitHub controls.
+
+## November 28 scope documentation handoff
+
+Branch: `codex/7-update-project-scope`. Refs #1, #7, #8, #9.
+Dora confirmed prior team discussions of the expanded scope. Update shared
+scope, decisions, data assumptions, benchmark and experiments; preserve roles,
+dates, instructor requirements and infrastructure. Earlier foundation notes
+above describe the original setup, not the revised scope.
+
+Checks: read existing documentation and contribution rules through GitHub;
+compared proposed text with transferred project context. No local checkout,
+README test commands, workbook checks or solver runs performed in this change.
+Next: inspect PR diff and CI, obtain eligible team review, reconcile issue
+bodies after review, then review and upload data separately. No issues closed.
