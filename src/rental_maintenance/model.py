@@ -173,13 +173,23 @@ def build_model(inputs: ModelInputs):
     return model, x, y, z
 
 
-def solve_model(inputs: ModelInputs):
+def solve_model(
+    inputs: ModelInputs,
+    mip_gap: float = 0.0001,
+    seed: int = 0,
+    threads: int = 1,
+):
     """Solve the optimization model and return numerical results."""
 
     # Build model
     model, x, y, z = build_model(inputs)
 
     try:
+        # Solver parameters
+        model.Params.MIPGap = mip_gap
+        model.Params.Seed = seed
+        model.Params.Threads = threads
+
         # Optimize model
         model.optimize()
 
@@ -198,6 +208,19 @@ def solve_model(inputs: ModelInputs):
             f"STATUS_{model.Status}",
         )
 
+        # Record solver settings and performance
+        solver_information = {
+            "mip_gap_tolerance": model.Params.MIPGap,
+            "seed": model.Params.Seed,
+            "threads": model.Params.Threads,
+            "runtime_seconds": model.Runtime,
+            "solution_count": model.SolCount,
+            "objective_bound": (model.ObjBound if isfinite(model.ObjBound) else None),
+            "optimality_gap": (
+                model.MIPGap if model.SolCount > 0 and isfinite(model.MIPGap) else None
+            ),
+        }
+
         # Check whether a solution exists
         if model.SolCount == 0:
             return {
@@ -206,6 +229,7 @@ def solve_model(inputs: ModelInputs):
                 "objective": None,
                 "assignments": [],
                 "deferred_jobs": [],
+                "solver_information": solver_information,
             }
 
         # Repair assignments
@@ -271,6 +295,7 @@ def solve_model(inputs: ModelInputs):
             "assigned_hours": assigned_hours,
             "regular_hours_used": regular_hours_used,
             "overtime_hours": overtime_hours,
+            "solver_information": solver_information,
         }
 
     finally:

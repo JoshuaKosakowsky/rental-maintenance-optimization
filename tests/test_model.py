@@ -417,3 +417,49 @@ def test_missing_deferral_penalty():
 
     with pytest.raises(ValueError, match="Deferral penalties"):
         build_model(inputs)
+
+
+def test_solver_information():
+    """Verify solver settings and optimality information."""
+
+    inputs = example_inputs()
+
+    # Solve model
+    results = solve_model(
+        inputs,
+        mip_gap=0.0001,
+        seed=0,
+        threads=1,
+    )
+
+    # Verify solver information
+    solver = results["solver_information"]
+
+    assert solver["mip_gap_tolerance"] == pytest.approx(0.0001)
+    assert solver["seed"] == 0
+    assert solver["threads"] == 1
+
+    assert solver["objective_bound"] == pytest.approx(155)
+    assert solver["optimality_gap"] == pytest.approx(0)
+
+    assert solver["solution_count"] > 0
+    assert solver["runtime_seconds"] >= 0
+
+
+def test_infeasible_solver_information():
+    """Verify solver information for an infeasible problem."""
+
+    inputs = example_inputs()
+    inputs.regular_hours["A"] = 2
+    inputs.max_overtime["A"] = 0
+
+    # Solve model
+    results = solve_model(inputs)
+
+    # Verify solver information
+    solver = results["solver_information"]
+
+    assert results["status"] == "INFEASIBLE"
+    assert results["has_solution"] is False
+    assert solver["solution_count"] == 0
+    assert solver["optimality_gap"] is None
