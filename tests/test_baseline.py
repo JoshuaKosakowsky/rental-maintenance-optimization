@@ -75,6 +75,8 @@ def test_greedy_feasible_assignment():
     assert results["completed_jobs"] == 3
     assert results["deferred_count"] == 0
 
+    assert results["unassigned_jobs"] == []
+
 
 def test_greedy_failure():
     """Verify that greedy failure does not imply model infeasibility."""
@@ -95,8 +97,50 @@ def test_greedy_failure():
     assert greedy["failed_job"] == "J2"
     assert greedy["objective"] is None
 
+    # Verify failure diagnostics
+    assert greedy["unassigned_jobs"] == ["J2", "J3"]
+    assert greedy["partial_assignments"] == [("J1", "A")]
+    assert greedy["partial_deferred_jobs"] == []
+
+    # Partial work must not be reported as a feasible solution
+    assert greedy["assignments"] == []
+    assert greedy["deferred_jobs"] == []
+
     assert optimized["status"] == "OPTIMAL"
     assert optimized["objective"] == pytest.approx(155)
+
+
+def test_greedy_failure_after_deferral():
+    """Distinguish intentional deferrals from unassigned jobs."""
+
+    inputs = example_inputs()
+
+    # Allow J1 to be intentionally deferred
+    inputs.can_defer["J1"] = True
+    inputs.deferral_penalty["J1"] = 10
+
+    # Prevent the mandatory J2 repair from being assigned
+    inputs.regular_hours["A"] = 2
+
+    priorities = {
+        "J1": 2,
+        "J2": 2,
+        "J3": 3,
+    }
+
+    results = solve_greedy(inputs, priorities)
+
+    assert results["status"] == "GREEDY_FAILED"
+    assert results["has_solution"] is False
+    assert results["objective"] is None
+
+    assert results["failed_job"] == "J2"
+    assert results["unassigned_jobs"] == ["J2", "J3"]
+    assert results["partial_deferred_jobs"] == ["J1"]
+    assert results["partial_assignments"] == []
+
+    assert results["assignments"] == []
+    assert results["deferred_jobs"] == []
 
 
 def test_priority_order():

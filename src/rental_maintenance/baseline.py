@@ -46,7 +46,7 @@ def solve_greedy(
     assigned_hours = {c: 0.0 for c in contractors}
 
     # 5. Process jobs in priority order
-    for j in jobs:
+    for job_index, j in enumerate(jobs):
         eligible_contractors = []
 
         # Evaluate each contractor
@@ -99,6 +99,7 @@ def solve_greedy(
                 "assignments": [],
                 "deferred_jobs": [],
                 "failed_job": j,
+                "unassigned_jobs": jobs[job_index:],
                 "partial_assignments": assignments,
                 "partial_deferred_jobs": deferred_jobs,
             }
@@ -158,6 +159,7 @@ def solve_greedy(
         "cash_expenses": cash_expenses,
         "assignments": assignments,
         "deferred_jobs": deferred_jobs,
+        "unassigned_jobs": [],
         "completed_jobs": len(assignments),
         "deferred_count": len(deferred_jobs),
         "deferred_hours": sum(hours[j] for j in deferred_jobs),
