@@ -2,9 +2,11 @@
 
 import csv
 import json
+import subprocess
 
 import pytest
 
+import rental_maintenance.run as runner
 from rental_maintenance.model import ModelInputs
 from rental_maintenance.run import (
     calculate_checksum,
@@ -463,3 +465,83 @@ def test_save_infeasible_results(tmp_path):
         assignments = list(csv.DictReader(file))
 
     assert assignments == []
+
+
+def test_git_provenance_from_another_directory(
+    tmp_path,
+    monkeypatch,
+):
+    """Git provenance should not depend on the current directory."""
+
+    expected_commit = runner.get_git_commit()
+    expected_status = runner.get_git_status()
+
+    monkeypatch.chdir(tmp_path)
+
+    assert runner.get_git_commit() == expected_commit
+    assert runner.get_git_status() == expected_status
+
+
+def test_git_provenance_unrelated_repository(
+    tmp_path,
+    monkeypatch,
+):
+    """Reject Git provenance from an unrelated parent repository."""
+
+    # Create an unrelated Git repository
+    subprocess.run(
+        ["git", "init"],
+        cwd=tmp_path,
+        capture_output=True,
+        check=True,
+    )
+
+    # Simulate an extracted project inside that repository
+    project_root = tmp_path / "extracted_project"
+    project_root.mkdir()
+
+    monkeypatch.setattr(
+        runner,
+        "get_project_root",
+        lambda: project_root,
+    )
+
+    assert runner.get_git_commit() is None
+    assert runner.get_git_status() is None
+
+
+def test_git_provenance_source_archive(
+    tmp_path,
+    monkeypatch,
+):
+    """Report unknown provenance when no Git checkout exists."""
+
+    monkeypatch.setattr(
+        runner,
+        "get_project_root",
+        lambda: tmp_path,
+    )
+
+    monkeypatch.setenv(
+        "GIT_CEILING_DIRECTORIES",
+        str(tmp_path.parent),
+    )
+
+    assert runner.get_git_commit() is None
+    assert runner.get_git_status() is None
+
+
+def test_git_provenance_without_git(monkeypatch):
+    """Handle an environment where Git is not installed."""
+
+    def missing_git(*args, **kwargs):
+        raise FileNotFoundError("Git is unavailable.")
+
+    monkeypatch.setattr(
+        runner.subprocess,
+        "run",
+        missing_git,
+    )
+
+    assert runner.get_git_commit() is None
+    assert runner.get_git_status() is None
