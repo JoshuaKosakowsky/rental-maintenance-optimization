@@ -44,3 +44,18 @@ Remaining work:
 - Integrate independent feasibility and cost verification.
 
 The standalone implementation is ready for further review. Full project numerical results have not yet been generated.
+
+## Fixed-order greedy benchmark — Issue #22
+
+- Branch: `feat/22-greedy-benchmark`.
+- Implemented a reusable greedy benchmark in `src/rental_maintenance/baseline.py`.
+- Processes repairs in priority order, using job ID to break priority ties.
+- Selects eligible contractors based on remaining capacity and incremental assignment cost, including overtime premiums. Equal-cost contractor choices are resolved by contractor ID.
+- Allows eligible repair deferrals when the penalty is strictly lower than the available assignment cost or when no feasible assignment exists.
+- Reports unsuccessful benchmark execution when a mandatory repair cannot be assigned.
+- Returns assignments, deferred repairs, contractor utilization, repair costs, overtime costs, deferral penalties, and total modeled objective for successful runs.
+- Added 11 automated benchmark tests covering eligibility, priority ordering, tie-breaking, capacity, overtime, deferral, and greedy failure.
+- Confirmed that the greedy benchmark can fail on the three-job fixture even though the optimization model finds a feasible $155 solution.
+- Combined verification: 52/52 pytest tests passed on Windows with Python 3.12.14. Ruff linting, formatting, and repository validation for 60 files also passed.
+- Remaining work: integrate the approved workbook loader, connect the benchmark to the scenario runner, execute the project dataset, and complete independent verification.
+- Addressed PR #41 review feedback by explicitly reporting ordered unassigned jobs when the greedy benchmark fails. Added regression coverage distinguishing intentional deferrals from unprocessed repairs while preserving the failure status and null objective.
