@@ -1,0 +1,56 @@
+
+# Rental maintenance optimization scenarios
+
+[model]
+planning_period = "one week"
+
+[solver]
+mip_gap = 0.0001
+seed = 0
+threads = 1
+
+# Base case: normal contractor availability
+
+[scenarios.base]
+description = "Normal operations with 40 base repair jobs"
+workbook = "data/base/rental_maintenance_data_40_jobs.xlsx"
+include_additional_repairs = false
+unavailable_contractors = []
+penalty_multiplier = 1.0
+
+# Scenario 1: Contractor C unavailable
+
+[scenarios.contractor_unavailable]
+description = "Contractor C has no regular or overtime capacity"
+workbook = "data/base/rental_maintenance_data_40_jobs.xlsx"
+include_additional_repairs = false
+unavailable_contractors = ["C"]
+penalty_multiplier = 1.0
+
+# Scenario 2: Additional urgent repairs
+
+[scenarios.additional_repairs]
+description = "Two additional urgent repairs under normal availability"
+workbook = "data/base/rental_maintenance_data_40_jobs.xlsx"
+include_additional_repairs = true
+additional_job_ids = ["J41", "J42"]
+unavailable_contractors = []
+penalty_multiplier = 1.0
+
+# Sensitivity analysis: Lower deferral penalties
+
+[scenarios.lower_penalties]
+description = "Reduce optional repair deferral penalties by 25 percent"
+workbook = "data/base/rental_maintenance_data_40_jobs.xlsx"
+include_additional_repairs = false
+unavailable_contractors = []
+penalty_multiplier = 0.75
+
+# Sensitivity analysis: Higher deferral penalties
+
+[scenarios.higher_penalties]
+description = "Increase optional repair deferral penalties by 25 percent"
+workbook = "data/base/rental_maintenance_data_40_jobs.xlsx"
+include_additional_repairs = false
+unavailable_contractors = []
+penalty_multiplier = 1.25

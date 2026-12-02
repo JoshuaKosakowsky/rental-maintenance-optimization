@@ -19,3 +19,28 @@ The public repository foundation is ready for team implementation. Start at the
 - First team decisions: overtime, repair priority, the Thanksgiving writing date,
   and Track A recording details; see scope parent #1. Original dates are preserved.
 - [Setup evidence](docs/repository-setup.md) links checks and live GitHub controls.
+
+## December 2 — Optimization model and scenario runner handoff
+
+Branch: `feat/21-optimization-model`. Refs #21, PR #40.
+
+Implemented:
+- Reusable Gurobi optimization model with contractor eligibility, capacity, overtime, and repair deferral constraints.
+- Configurable scenario runner covering the base case, contractor outage, additional urgent repairs, and deferral penalty sensitivity.
+- CSV and JSON output generation, solver information, input checksums, and reproducibility metadata.
+- Git provenance corrections following PR #40 review, including project-root validation and handling unavailable Git information.
+
+Verification:
+- Python 3.12.14 and Gurobi 13.0.3.
+- All 41 automated tests passed locally on Windows.
+- Ruff linting and formatting checks passed.
+- Repository validation passed for 58 files.
+- Verified small hand-calculated optimization examples and tested Git provenance under different working-directory and source-archive conditions.
+
+Remaining work:
+- Integrate the approved workbook loader.
+- Complete command-line execution.
+- Execute the full project dataset.
+- Integrate independent feasibility and cost verification.
+
+The standalone implementation is ready for further review. Full project numerical results have not yet been generated.
