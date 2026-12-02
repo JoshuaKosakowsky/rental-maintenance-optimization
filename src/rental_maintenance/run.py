@@ -213,20 +213,78 @@ def calculate_checksum(path: str | Path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def get_project_root() -> Path:
+    """Identify the project root from the package location."""
+
+    return Path(__file__).resolve().parents[2]
+
+
 def get_git_commit():
-    """Identify the current Git commit."""
+    """Identify the Git commit of the actual project checkout."""
 
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    project_root = get_project_root()
 
-    if result.returncode != 0:
+    try:
+        # Verify that Git belongs to this project
+        root_result = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if root_result.returncode != 0:
+            return None
+
+        git_root = Path(root_result.stdout.strip()).resolve()
+
+        if git_root != project_root.resolve():
+            return None
+
+        # Identify the project commit
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if result.returncode != 0:
+            return None
+
+        return result.stdout.strip()
+
+    except OSError:
         return None
 
-    return result.stdout.strip()
+
+def get_git_status():
+    """Record uncommitted changes in the project working tree."""
+
+    project_root = get_project_root()
+
+    # Confirm that the project has valid Git provenance
+    if get_git_commit() is None:
+        return None
+
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if result.returncode != 0:
+            return None
+
+        return result.stdout.strip()
+
+    except OSError:
+        return None
 
 
 def get_run_metadata(
@@ -425,19 +483,3 @@ def save_results(
             indent=4,
             allow_nan=False,
         )
-
-
-def get_git_status():
-    """Record uncommitted changes in the Git working tree."""
-
-    result = subprocess.run(
-        ["git", "status", "--porcelain"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    if result.returncode != 0:
-        return None
-
-    return result.stdout.strip()

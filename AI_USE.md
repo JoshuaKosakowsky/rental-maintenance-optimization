@@ -26,7 +26,7 @@ be separately configured and verified; repository documentation is not installat
 | --- | --- | --- |
 | Dora | To be supplied by Dora | To be supplied by Dora |
 | Josh | Foundation assistance described above; add later substantive assistance | Add model/verification evidence as completed |
-| Izzy | To be supplied by Izzy | To be supplied by Izzy |
+| Izzy | ChatGPT (GPT-6.2) assisted with developing the Python/Gurobi optimization model, scenario runner, automated tests, reproducibility functions, debugging, and documentation. | Reviewed generated code against the agreed mathematical formulation and project requirements, compared small optimization examples with manually calculated expected results, executed 41 automated tests locally, and completed Ruff and repository validation checks. Full dataset execution and independent verification remain pending. |
 | Anete | To be supplied by Anete | To be supplied by Anete |
 
 Before submission, combine these notes into a brief practical statement describing
