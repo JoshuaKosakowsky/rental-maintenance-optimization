@@ -8,8 +8,9 @@ The public repository foundation is ready for team implementation. Start at the
 - Branch `codex/17-formulation-hand-check` contains the
   [weekly assignment formulation](docs/formulation.md) for #17 and a
   [three-job fixture](tests/fixtures/weekly-assignment.md) for #18.
-  The formulation now includes the baseline, draft workbook mapping,
-  scenario changes, and conditional skill, overtime, and deferral equations.
+  The formulation follows Dora's expanded working scope in draft PR #39.
+  Josh and Izzy can review assignment, deferral, pooled capacity, overtime,
+  cash expense, objective and the five scenarios together in PR #35.
 - Rechecked 3/3 hand cases and 8/8 Gurobi fixture comparisons on the demo
   branch. A separate hand-case enumeration checked the deferral equation
   with one mandatory case and one allowed deferral at a sample penalty.
@@ -23,10 +24,14 @@ The public repository foundation is ready for team implementation. Start at the
   A deliberately incorrect expected cost returned exit status 1.
 - On Windows, the locked install, Ruff lint and formatting checks, both
   environment tests, repository checks, and both dependency export checks
-  passed. The fixture comparison with the project solver is pending.
-- Josh reviews the calculation by hand. Dora and Izzy review the equations
-  and input assumptions before implementation. Record the chosen workload,
-  capacity basis, skills, overtime, and deferral in their decision issues.
+  passed. The [project solver comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
+  records the three baseline outcomes.
+- For this #17 revision, Codex compared the equations with Izzy's model at
+  `10e47157` and the scenario inputs with Dora's scope at `5c65dcf2`.
+  Ruff lint and format, pytest (2 tests), `scripts/check_repository.py`
+  and `scripts/check_hand_example.py` (3 cases) passed in the locked environment.
+  Dora and Izzy can review the updated rules. Independent checks for expanded
+  workbook results belong to #19.
 
 ## Repository setup
 

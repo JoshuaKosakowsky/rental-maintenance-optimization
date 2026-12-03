@@ -30,6 +30,12 @@ Codex expanded the formulation for team review with conditional equations
 for skill requirements, overtime, and deferral, plus an explicit mapping
 to the draft workbook and controlled changes for each scenario.
 
+For the December 2 revision of #17, Josh used Codex to update the formulation
+against Dora's expanded scope in PR #39 and compare its variables, objective
+and constraints with Izzy's model in PR #40. Codex reran the existing
+three-job hand check. The project solver comparison is recorded in
+[issue #18](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520).
+
 ## Contributions to complete during the project
 
 | Member | Major AI tools and assistance | How important outputs were verified |

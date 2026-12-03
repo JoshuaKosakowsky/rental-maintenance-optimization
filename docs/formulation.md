@@ -1,180 +1,68 @@
 # Weekly repair assignment formulation
 
-For one planning week, the property manager assigns each required repair to
-one qualified contractor and minimizes the total quoted cost within the
-available labor hours. The baseline below specifies that model. The
-extensions specify how skill levels, overtime, and deferral would enter
-the model if the team adopts them. Josh leads the review with Dora and Izzy.
-[Issue #17](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/17)
+The property manager chooses which company completes each repair this week and which eligible repairs to defer. The base workload contains 40 repairs across 20 houses, with three contractor companies sharing the work. Each company manages its own crew. The planning decision is at the company and week level.
 
-## Sets and inputs
+This formulation uses the scope Dora documented for team review in [draft PR #39](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/39). The data definitions and the solver implementation used for this revision are pinned in [Dora’s data notes](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/5c65dcf2ca12f1726d069dbba4421fc3317b68bf/data/README.md) and [Izzy’s model](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/10e471572bfb3fe2aec0ea47fb56bb8dabb9bbcd/src/rental_maintenance/model.py).
 
-| Symbol | Meaning | Units or domain |
+## Sets and workbook inputs
+
+| Symbol | Definition and units | Workbook source |
 | --- | --- | --- |
-| $J$ | Required jobs selected for the run | Job IDs |
-| $C$ | Contractor companies considered for the week | Contractor IDs |
-| $E \subseteq J \times C$ | Eligible job–contractor pairs with valid quotes | Pairs of IDs |
-| $q_{jc}$ | Cost of completing job $j$ with contractor $c$, defined for $(j,c) \in E$ | Dollars per job |
-| $d_{jc}$ | Labor required if contractor $c$ completes job $j$, defined for $(j,c) \in E$ | Positive labor hours per job |
-| $H_c$ | Regular labor capacity of contractor $c$ available to the selected jobs | Nonnegative labor hours per week |
+| $J$ | Jobs selected for this run, including both mandatory and deferrable repairs | Select by job ID and scenario. `BaseJob = 1` selects the 40 base jobs. |
+| $C$ | Contractor companies A, B and C | `Contractors.Contractor` |
+| $E$ | Eligible job–company pairs in the selected workload | A valid `Quotes` row for the job and company establishes eligibility, including a zero-dollar quote. A missing pair is ineligible. |
+| $q_{jc}$ | Quoted repair payment in dollars, including normal labor and materials | `Quotes.Cost` for $(j,c)\in E$ |
+| $d_j$ | Positive labor hours to complete the whole repair, fixed across eligible companies | `Jobs.Hours` |
+| $H_c, U_c$ | Pooled regular hours available this week and maximum additional overtime hours | `Contractors.RegularHours`, `Contractors.MaxOvertime` |
+| $p_c$ | Incremental dollars per overtime hour | `Contractors.OvertimeSurcharge` |
+| $D\subseteq J$ | Jobs eligible for deferral this week | `Jobs.Priority` and `Jobs.CanDefer`. Priority 1 must have `CanDefer = 0`. Priority 2 or 3 may defer only when flagged. |
+| $v_j$ | Assumed penalty in dollars for deferring job $j\in D$ | `Jobs.DeferralPenalty`. Dora assigns higher penalties to eligible priority 2 jobs than to priority 3 jobs. |
 
-The assignment covers an entire job. Each quote and duration is an input
-estimate for this week. Contractors manage their own crews. Properties
-identify where jobs occur. If a capacity input gives gross weekly regular
-hours and existing work is tracked separately, subtract those already-booked
-regular hours to obtain $H_c$. Capacity already reported as available uses
-the supplied hours directly. This formulation covers weekly workload, with
-exact appointments and travel routing outside its scope.
+Job and company IDs must be unique, and each quote pair must occur once. Flag inconsistent priority and deferral flags, missing required values, or unknown IDs as input errors before solving. A mandatory job with valid data and no eligible company makes the model infeasible. The separate skill-level and uniform 40-hour demo is outside this workbook specification.
 
-## Decision and objective
+## Decisions and constraints
 
-For each $(j,c) \in E$, set $x_{jc}=1$ when contractor $c$ is assigned job $j$ and
-set $x_{jc}=0$ otherwise. Use one binary variable per eligible pair.
+- $x_{jc}\in\{0,1\}$ equals 1 when company $c$ completes job $j$. Create it only for pairs in $E$.
+- $z_j\in\{0,1\}$ equals 1 when job $j$ is deferred for the week.
+- $y_c\in[0,U_c]$ is continuous overtime in labor hours for company $c$.
 
-$$
-\min \sum_{(j,c) \in E} q_{jc}x_{jc}
-$$
-
-The objective adds the quoted costs of all assignments in dollars.
-
-## Constraints
-
-**Complete every required job once.**
+**Complete or defer each job exactly once.** Assign the entire job to one quoted company or use its allowed deferral. Fixing the deferral variable to zero forces every mandatory job to be assigned, even when its penalty field is zero.
 
 $$
-\sum_{c\, :\, (j,c) \in E} x_{jc} = 1
-\qquad \text{for all } j \in J
+\sum_{c:\,(j,c)\in E}x_{jc}+z_j=1 \quad(j\in J),
+\qquad z_j=0 \quad(j\in J\setminus D).
 $$
 
-Each job goes to one qualified contractor. Creating variables only on $E$
-enforces eligibility. A required job with an empty eligibility set makes the
-case infeasible.
-
-**Limit each contractor to its available hours.**
+**Respect each company’s weekly hours.** Let $L_c$ denote total assigned labor hours. One company’s spare capacity cannot cover another company’s assignment.
 
 $$
-\sum_{j\, :\, (j,c) \in E} d_{jc}x_{jc} \le H_c
-\qquad \text{for all } c \in C
+L_c=\sum_{j:\,(j,c)\in E}d_j x_{jc}, \qquad
+L_c\le H_c+y_c,\qquad 0\le y_c\le U_c \quad(c\in C).
 $$
 
-The assigned labor must fit within the company's capacity for the week.
-Setting $H_c$ to zero for an unavailable contractor prevents assignments
-because each eligible job duration is positive.
+## Cost and objective
 
-**Assign whole jobs.**
+Cash expense $K$ is what the property manager pays for the assigned repairs, including the incremental overtime surcharge. Minimize the sum of that expense and the penalties for eligible repairs left until a later week.
 
 $$
-x_{jc} \in \{0,1\}
-\qquad \text{for all } (j,c) \in E
+K=\sum_{(j,c)\in E} q_{jc}x_{jc}+\sum_{c\in C}p_c y_c,
+\qquad \min_{x,y,z}\left(K+\sum_{j\in D}v_j z_j\right).
 $$
 
-The model has $|E|$ binary variables and $|J|+|C|$ assignment and capacity
-constraints. The same equations apply when the selected workload changes.
+All terms are in dollars. Dora’s positive surcharges make each optimal $y_c$ equal to the hours above regular capacity. For reporting, compute overtime as $\max(0,L_c-H_c)$ directly from assignments, which also gives the hours used if a surcharge is zero. Report repair payments, overtime premiums, cash expense, deferral penalties and total objective alongside completed and deferred jobs. A lower objective can reflect a different mix of work or penalties.
 
-## Workbook inputs
+## Scenario inputs
 
-| Model input | Mapping to Dora's draft workbook |
+Each row starts from the normal base. Apply the same inputs and eligibility rules to both methods when comparing the optimizer with the fixed-order greedy benchmark.
+
+| Run | Workload and change from normal |
 | --- | --- |
-| $J$ | Use the job IDs selected for the run. `BaseJob = 1` identifies the proposed base workload in Dora's draft. The scenario selects which records enter the run. |
-| $C$ and $H_c$ | Use `Contractor` IDs and available weekly regular hours from `RegularHours`. Treat each row as a company with pooled labor under the draft convention. |
-| $E$ and $q_{jc}$ | Join `Quotes.Job` and `Quotes.Contractor` to the input IDs. Under the draft convention a quote row establishes eligibility, and `Cost` covers normal labor and materials in dollars per job. A missing pair is ineligible. A valid zero-dollar quote still identifies an eligible pair. |
-| $d_{jc}$ | Dora's draft records `Jobs.Hours` per job. Use that duration for each eligible contractor. The equations also support pair-specific durations if the team later supplies them. |
+| Normal base | J01–J40. Companies A/B/C have 50/50/40 regular hours, 20 overtime hours each, and respective surcharges of $30/$35/$25 per overtime hour. |
+| Contractor C unavailable | Keep J01–J40 and all quotes. Set both $H_C$ and $U_C$ to zero. Positive job durations preclude assigning work to C. |
+| Two urgent repairs added | Include mandatory J41 and J42 alongside J01–J40. Use normal company capacities. |
+| Lower deferral penalties | Keep the normal workload and capacities. Multiply every eligible job’s base penalty by 0.75. |
+| Higher deferral penalties | Keep the normal workload and capacities. Multiply every eligible job’s base penalty by 1.25. |
 
-Review the workload, duration convention, and quote eligibility with Dora and
-Izzy. Treat duplicate IDs or quote pairs, unknown references, and missing
-required values as input errors. Report those separately from solver
-infeasibility.
-[Dora's draft input PR](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/34)
-· [Input schema](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/13)
+The base workload totals 165 hours against 140 regular hours. Completing all 40 jobs would therefore require at least 25 overtime hours. During C’s outage, A and B together have at most 140 hours including overtime, so any feasible solution must defer at least 25 hours of eligible work. Eligibility and company-specific capacity determine whether such a solution exists.
 
-## Scenarios
-
-| Run | Input changes |
-| --- | --- |
-| Base | Use the agreed base job IDs, available contractor hours, and eligible pairs. |
-| Contractor unavailable | Keep the base jobs and quotes. Set available regular and any approved overtime capacity for the selected contractor to zero. Dora's draft selects C. |
-| Two added repairs | Add two required jobs and their durations and eligible quotes. Keep normal contractor capacity. Dora's draft identifies J41 and J42. |
-
-Each alternative starts from the same base. Record the selected job IDs and
-settings for each run. Compare benchmark and optimizer costs for equivalent
-completed workloads. [Scenario inputs](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/15)
-
-## Extensions for team review
-
-### Minimum skill
-
-Let $Q$ be the job–contractor pairs with qualifying quotes. If skill levels
-are adopted, let $m_j$ be the minimum level required for job $j$ and $s_c$
-the capability level of contractor $c$, on the same ordinal scale. Set
-
-$$
-E = \{(j,c) \in Q : s_c \ge m_j\}.
-$$
-
-Both the quote eligibility and the skill threshold must be met. When this rule
-is active, supply a minimum for each selected job and a capability for each
-contractor considered. Keep minimum total
-cost as the objective. If a lower-tier qualified contractor has a lower
-quote, the cost term already captures that advantage subject to weekly
-capacity and the rest of the assignment. The demo's labor-only rates
-illustrate that behavior. Confirm the levels and the cost basis for the
-actual runs in [#13](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/13).
-
-### Overtime
-
-For each contractor, let $U_c$ be the overtime limit in hours per week
-and $p_c$ the incremental premium in dollars per overtime hour. Let $y_c$
-be a continuous variable for allocated overtime hours. If overtime is adopted,
-replace the regular-only capacity constraint with
-
-$$
-\sum_{j\, :\, (j,c) \in E} d_{jc} x_{jc} \le H_c + y_c,
-\qquad 0 \le y_c \le U_c
-\qquad \text{for all } c \in C.
-$$
-
-Add $\sum_{c \in C} p_c y_c$ to the objective. The premium is the extra cost
-above quoted normal labor and materials. With a positive premium, an optimum
-uses just enough overtime to cover assigned work. Recompute overtime needed
-from the eligible assignments as $\max(0, \sum_{j : (j,c) \in E} d_{jc}x_{jc} - H_c)$.
-This also works when a premium is zero. For a regular-only run use the baseline capacity
-constraint. [Overtime decision](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/8)
-
-### Deferral
-
-If deferral is adopted, let $D \subseteq J$ be the jobs eligible for
-deferral and $v_j$ the penalty in dollars per deferred job. Define binary
-$z_j$ as 1 if job $j$ is deferred. Fix $z_j = 0$ for every $j \notin D$.
-Replace the job completion constraint with
-
-$$
-\sum_{c\, :\, (j,c) \in E} x_{jc} + z_j = 1
-\qquad \text{for all } j \in J.
-$$
-
-Add $\sum_{j \in D} v_j z_j$ to the objective. If overtime and deferral are
-both enabled, the objective includes both added terms. Dora's draft provides
-`CanDefer` and `DeferralPenalty` for this option. A priority label by itself
-adds no constraint or cost. Report quote payments, overtime premiums, and
-deferral penalties separately. [Priority and deferral decision](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/9)
-
-## Decisions before the full workbook run
-
-| Decision | Question for the team |
-| --- | --- |
-| [Workload #7](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/7) | Which base workload are we approving, the original eight repairs or the 40-job draft? |
-| [Capacity and overtime #8](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/8) | Are hours measured per company or per worker, does the 40-hour proposal apply, and what overtime caps and premiums are allowed? |
-| [Priority and deferral #9](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/9) | Must all selected jobs finish this week, or which jobs can be deferred and at what penalty? |
-| [Data and skills #13](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/13) | Does a quote establish eligibility by itself or also require a skill threshold? Which durations and prices are authoritative? |
-
-The choice affects feasibility. Dora's 40 base jobs require 165 labor
-hours, which exceeds the draft's 140 normal regular hours and the proposed
-120 hours at 40 per company. In Dora's C outage, regular hours plus maximum
-overtime still total 140 hours. Completing every base job in that outage is
-infeasible under those capacities alone.
-
-The [worked fixture](../tests/fixtures/weekly-assignment.md) gives the first
-implementation check. The baseline must reproduce the three-job optimum of
-\$155, accept either tied optimum at \$165 in the price variant, and recognize
-the reduced-capacity case as infeasible. Review the mapping and switches
-with Dora and Izzy before applying the model to the team workbook.
+The [three-job hand check](../tests/fixtures/weekly-assignment.md) is the special case with all jobs mandatory and zero overtime capacity. Its comparison with Izzy’s solver is recorded on [issue #18](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520).
