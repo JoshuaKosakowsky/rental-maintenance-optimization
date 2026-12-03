@@ -38,7 +38,7 @@ The integrated workbook results still require independent verification.
 | Member | Major AI tools and assistance | How important outputs were verified |
 | --- | --- | --- |
 | Dora | To be supplied by Dora | To be supplied by Dora |
-| Josh | OpenAI Codex assisted with repository setup, formulation, and verification. See [Josh’s report note](#model-and-verification-report-draft). | Compared solver outputs with hand calculations and independently checked assignments, hours, and costs. |
+| Josh | OpenAI Codex assisted with repository setup, formulation, and verification. | Compared solver outputs with hand calculations and independently checked assignments, hours, and costs. |
 | Izzy | To be supplied by Izzy | To be supplied by Izzy |
 | Anete | To be supplied by Anete | To be supplied by Anete |
 
