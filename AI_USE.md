@@ -32,3 +32,14 @@ be separately configured and verified; repository documentation is not installat
 Before submission, combine these notes into a brief practical statement describing
 tools, contributions, and checks. Do not invent another member's usage. A complete
 prompt transcript is not required by the instructor.
+
+## Workbook input code
+
+Joshua used OpenAI Codex to implement the XLSX loader, draft the input contract,
+and add data validation tests. Codex verified the loader against Dora's two
+workbooks and a generated large workbook. See [handoff.md](handoff.md) for the
+checks and scope decisions still under review.
+
+For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
+CLI caller, added path-selection regression tests, and reran the CLI on both
+workbooks. Independent confirmation of the alert disposition is pending.
