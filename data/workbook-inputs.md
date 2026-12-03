@@ -22,6 +22,13 @@ A quote with zero cost represents an eligible pair. An absent quote means the
 pair is ineligible. Jobs without quotes stay in the dataset for the model or
 reviewer to assess. Zero contractor capacity is valid.
 
+`load_workbook_data(path)` accepts the workbook selected by the local operator.
+Relative paths start at the current working directory. Absolute paths can point
+to a workbook in a separate shared folder. The CLI opens that file with the
+operator's filesystem permissions and reads its worksheets. A runner that takes
+input from another user or service must determine which files that user is
+allowed to read before passing a path to the loader.
+
 `load_workbook_data(path)` returns read-only mappings keyed by job and
 contractor IDs, plus `quotes_by_job` keyed by job ID and then contractor ID.
 The loader reads one workbook at a time and indexes only pairs with quotes.

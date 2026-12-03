@@ -1,4 +1,6 @@
 import re
+import subprocess
+import sys
 from zipfile import ZipFile
 
 import pytest
@@ -119,3 +121,32 @@ def test_reports_an_unreadable_workbook(tmp_path):
 
     with pytest.raises(WorkbookDataError, match=r"corrupt.xlsx: could not read workbook"):
         load_workbook_data(path)
+
+
+@pytest.mark.parametrize("external", [False, True], ids=["relative", "absolute-external"])
+def test_cli_reads_selected_workbook_without_modifying_it(tmp_path, workbook, external):
+    working_dir = tmp_path / "project"
+    working_dir.mkdir()
+    folder = tmp_path if external else working_dir
+    selected = folder / "weekly repairs.xlsx"
+    workbook.save(selected)
+    original = selected.read_bytes()
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "rental_maintenance.data",
+            str(selected) if external else selected.name,
+        ],
+        cwd=working_dir,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [
+        "3 jobs, 2 contractors, 2 quotes",
+        "1 jobs with no quotes",
+    ]
+    assert selected.read_bytes() == original

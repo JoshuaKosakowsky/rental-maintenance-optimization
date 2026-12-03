@@ -194,7 +194,7 @@ def _load_quotes(
 
 
 def load_workbook_data(path: str | Path) -> MaintenanceData:
-    """Load literal input values and index only the job-contractor pairs with quotes."""
+    """Read the workbook selected by the caller and index its quoted job-contractor pairs."""
     path = Path(path)
     if path.suffix.lower() != ".xlsx":
         raise WorkbookDataError(f"{path}: expected an .xlsx workbook")

@@ -1,5 +1,19 @@
 # Current handoff
 
+## Workbook path review for PR #38
+
+CodeQL traced the positional argument in the local validation command to the
+read-only workbook open. The operator chooses that file. Review of the CLI and
+workflow found no external request or workbook cell supplying the filename.
+The [input contract](data/workbook-inputs.md) documents this assumption for Izzy.
+An independent reviewer should confirm this interpretation before disposition
+of [alert 1](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/security/code-scanning/1).
+
+The CLI tests cover a relative filename and an absolute filename outside the
+working directory and compare the workbook bytes before and after reading.
+Both workbooks from PR #34 at `2b8991ed` yielded 42 jobs, 3 companies and
+77 quotes apiece. The loader API and workbook schema are the same.
+
 The public repository foundation is ready for team implementation. Start at the
 [README](README.md) and [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
