@@ -5,6 +5,12 @@ The public repository foundation is ready for team implementation. Start at the
 
 ## Formulation and hand check
 
+- The [two worked examples](docs/formulation.md#two-worked-examples-for-overtime-and-deferral)
+  now give #19 independent expected values for overtime and optional deferral.
+  Both matched the assignments, hours, cash, penalties and objective returned
+  by Izzy's `solve_model` at `10e47157` with Gurobi 13.0.3. The original
+  three-case hand check, both pytest tests, and Ruff lint and format passed.
+
 - Branch `codex/17-formulation-hand-check` contains the
   [weekly assignment formulation](docs/formulation.md) for #17 and a
   [three-job fixture](tests/fixtures/weekly-assignment.md) for #18.

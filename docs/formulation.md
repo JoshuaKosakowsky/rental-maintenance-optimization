@@ -66,3 +66,18 @@ Each row starts from the normal base. Apply the same inputs and eligibility rule
 The base workload totals 165 hours against 140 regular hours. Completing all 40 jobs would therefore require at least 25 overtime hours. During C’s outage, A and B together have at most 140 hours including overtime, so any feasible solution must defer at least 25 hours of eligible work. Eligibility and company-specific capacity determine whether such a solution exists.
 
 The [three-job hand check](../tests/fixtures/weekly-assignment.md) is the special case with all jobs mandatory and zero overtime capacity. Its comparison with Izzy’s solver is recorded on [issue #18](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520).
+
+## Two worked examples for overtime and deferral
+
+These synthetic inputs use one company, A. Each example is a separate week.
+
+**1. A mandatory repair requires one overtime hour.** A has four regular hours and may use one overtime hour at a $20 premium. The only repair, M, is mandatory, takes five hours, and has a $100 quote from A. Assigning M to A uses all four regular hours and the one overtime hour. The quote already covers normal labor, so the extra charge is just 1 × $20. Cash expense is $120 and the objective is $120. There is no deferral penalty.
+
+**2. Deferring an optional repair is cheaper even when capacity is available.** A has four regular hours and zero overtime capacity. Mandatory repair M takes two hours and has a $60 quote from A. Optional repair O takes one hour and has a $30 quote from A. Deferring O incurs a $12 penalty. Both choices fit within regular hours.
+
+| Decision | Assigned hours | Overtime hours | Cash expense | Deferral penalty | Objective |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Assign M and O to A | 3 | 0 | $90 | $0 | $90 |
+| Assign M to A and defer O | 2 | 0 | $60 | $12 | $72 |
+
+The second choice is optimal. Completing O would spend another $30 to avoid a $12 penalty, raising the objective by $18. A has two unused regular hours in the optimal solution.

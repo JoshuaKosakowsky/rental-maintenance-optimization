@@ -38,6 +38,9 @@ three-job hand check. The project solver comparison is recorded in
 
 ## Contributions to complete during the project
 
+For the worked examples in #17, Codex selected synthetic inputs, wrote out the
+expected costs and assignments, then ran Izzy's solver to check both outcomes.
+
 | Member | Major AI tools and assistance | How important outputs were verified |
 | --- | --- | --- |
 | Dora | To be supplied by Dora | To be supplied by Dora |
