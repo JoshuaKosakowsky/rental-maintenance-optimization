@@ -3,6 +3,29 @@
 The public repository foundation is ready for team implementation. Start at the
 [README](README.md) and [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Model and verification sections
+
+- Issue #20 draft on branch `codex/20-model-verification-report` is in
+  [Josh's report sections](reports/sections/josh-model-and-verification.md).
+  It uses the formulation from PR #35 and independent checks from PR #36.
+- Reran `uv run --locked python scripts/check_hand_example.py` (3/3 cases),
+  `uv run --locked python scripts/check_solution_example.py` (4/4 sample
+  results), and `uv run --locked pytest -q` (24 passed) in the formulation
+  worktree with the checker changes.
+- The December 2 report for Anete explains the expanded model in
+  PR #35, gives the three observed solver outcomes from #18, and documents
+  the overtime and optional-deferral cases checked in #19. The linked AI-use
+  note covers Josh's contribution. Anete can incorporate these sections now.
+  After Izzy posts the integrated runs on #23, Josh verifies them on #19
+  and updates the full-workbook comparison.
+- On the report checkout, Ruff lint and format, pytest (2 tests),
+  `scripts/check_repository.py` and `git diff --check` passed. On checker
+  commit `59625e61`, pytest passed 40 tests, the baseline solver output
+  passed 3/3 comparisons, and the saved deferral benchmark reproduced
+  $60 cash expense and a $72 objective.
+
+## Repository setup
+
 - Scope: repository layout, guidance, dependencies, CI/release workflow, planning,
   security controls, and the disclosed AI reviewer policy.
 - Planning: six parent issues, 26 native sub-issues, nine dated milestones, and
