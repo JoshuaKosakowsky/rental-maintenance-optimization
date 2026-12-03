@@ -3,6 +3,22 @@
 The public repository foundation is ready for team implementation. Start at the
 [README](README.md) and [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Independent solution checker
+
+- The #19 checker builds on the #17 formulation and validates required jobs,
+  eligible quotes, capacity, status, and cost for the baseline. The
+  [verification instructions](docs/verification.md) document the runnable fixture
+  and sample result format.
+- On Windows, `uv run --locked python scripts/check_solution_example.py`
+  verified 4/4 result records. The enumeration of hand cases passed 3/3.
+  `uv run --locked pytest` passed 24 tests, including the environment checks.
+  Ruff lint and format checks, the repository check, and the dependency
+  export checks also passed.
+- The expanded [project result checker](docs/verification.md#check-a-project-result)
+  accepts Izzy's solver and greedy result formats. Both methods were exercised
+  on five small cases, including the two worked examples from #17. Use the
+  documented CLI with independent inputs when full-workbook outputs are available.
+
 ## Formulation and hand check
 
 - The [two worked examples](docs/formulation.md#two-worked-examples-for-overtime-and-deferral)

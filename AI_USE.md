@@ -30,6 +30,14 @@ Codex expanded the formulation for team review with conditional equations
 for skill requirements, overtime, and deferral, plus an explicit mapping
 to the draft workbook and controlled changes for each scenario.
 
+## Independent solution checker
+
+Joshua used Codex to implement the baseline assignment checker for #19
+and to add sample results and regression tests. The sample results matched
+the independently enumerated hand example, and tests detected deliberately
+invalid assignments, costs, and status claims. Codex later extended the checker
+to audit native solver and greedy records, including separate cash and penalties.
+
 For the December 2 revision of #17, Josh used Codex to update the formulation
 against Dora's expanded scope in PR #39 and compare its variables, objective
 and constraints with Izzy's model in PR #40. Codex reran the existing

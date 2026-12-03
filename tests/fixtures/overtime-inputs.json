@@ -1,0 +1,24 @@
+{
+  "scenario": "overtime",
+  "jobs": [
+    {
+      "id": "M",
+      "hours": 5,
+      "quotes": {
+        "A": 100
+      },
+      "can_defer": false,
+      "deferral_penalty": 0,
+      "priority": 1
+    }
+  ],
+  "regular_hours": {
+    "A": 4
+  },
+  "max_overtime": {
+    "A": 1
+  },
+  "overtime_surcharge": {
+    "A": 20
+  }
+}
