@@ -2,105 +2,66 @@
 
 ## Mathematical model
 
-The property manager must assign each required repair to one qualified
-contractor during the planning week. The baseline model minimizes total quoted
-repair cost while keeping each contractor within its available regular labor
-hours. The model allocates weekly work and leaves appointment times and travel
-routes to the contractors.
+Each week the property manager decides which company will complete each repair and which eligible repairs to carry forward. The base workload contains 40 repairs across 20 houses. Companies A, B and C each supply a pool of weekly labor hours. The workbook gives one duration per repair and a price for each company that quoted it. A company can receive a repair only if it provided a valid quote. [Workbook assumptions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/5c65dcf2ca12f1726d069dbba4421fc3317b68bf/data/README.md)
 
-| Symbol | Meaning | Units |
+| Symbol | Meaning | Units or domain |
 | --- | --- | --- |
-| $J$, $C$ | Required repairs and contractors in the planning week | IDs |
-| $E \subseteq J \times C$ | Eligible repair–contractor pairs with valid quotes | Pairs of IDs |
-| $q_{jc}$ | Quote for contractor $c$ to complete repair $j$ | Dollars per repair |
-| $d_{jc}$ | Labor contractor $c$ needs to complete repair $j$ | Labor hours per repair |
-| $H_c$ | Regular labor capacity available to the selected repairs | Labor hours per week |
-| $x_{jc}$ | 1 if repair $j$ is assigned to contractor $c$, 0 otherwise | Binary |
+| $J$, $C$, $E$ | Selected repairs, companies, and eligible repair–company pairs | $E\subseteq J\times C$ |
+| $D$, $v_j$ | Repairs eligible for deferral and penalty for deferring repair $j$ | Subset of $J$, dollars per deferred repair |
+| $q_{jc}$, $d_j$ | Company's quote including normal labor and materials, and repair duration common to all eligible companies | Dollars per repair, labor hours per repair |
+| $H_c$, $U_c$, $p_c$ | Regular capacity, overtime cap, and incremental overtime premium for company $c$ | Hours per week, hours per week, dollars per overtime hour |
+| $x_{jc}$, $z_j$ | Indicators for assigning repair $j$ to company $c$ and for deferring repair $j$ | Binary |
+| $y_c$ | Overtime allocated to company $c$ | Continuous labor hours |
 
-We define an assignment variable only for pairs in $E$. Under the draft
-workbook convention, a valid quote identifies an eligible pair and gives its
-cost. The workbook supplies one duration per repair, so that duration applies to
-each eligible contractor. Available hours represent capacity for this week's
-selected repairs after any already-booked regular work has been accounted for.
-[Formulation and draft workbook mapping](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/8c964dc9cbd3ddd8f121a1400b1e52ccf9568e13/docs/formulation.md)
-
-The objective adds the quotes for the selected assignments.
-
-$$
-\min \sum_{(j,c)\in E} q_{jc}x_{jc}
-$$
-
-The first constraint assigns each required repair exactly once. Since the sum
-includes only eligible contractors, a repair with no eligible contractor makes
-the case infeasible. The second constraint adds the labor hours assigned to
-each contractor and limits that total to the contractor's weekly capacity.
-Binary variables keep every repair whole.
+Each repair must have exactly one outcome. Priority 1 repairs must be completed. Priority 2 and 3 repairs may be deferred only when the workbook flags them as eligible. These rules prevent the model from splitting a repair across companies or paying a penalty to skip a mandatory repair.
 
 $$
 \begin{aligned}
-\sum_{c:(j,c)\in E} x_{jc} &= 1 && \text{for each } j\in J \\
-\sum_{j:(j,c)\in E} d_{jc}x_{jc} &\le H_c && \text{for each } c\in C \\
-x_{jc} &\in \{0,1\} && \text{for each } (j,c)\in E
+\sum_{c:(j,c)\in E}x_{jc}+z_j &= 1 && (j\in J),\\
+z_j &= 0 && (j\in J\setminus D),\\
+\sum_{j:(j,c)\in E}d_jx_{jc} &\le H_c+y_c && (c\in C),\\
+0\le y_c &\le U_c && (c\in C).
 \end{aligned}
 $$
 
-The same equations apply to the two planned alternatives. A contractor outage
-sets the affected contractor's available hours to zero. The added-repair case
-adds two required jobs, with their durations and eligible quotes, and keeps
-the base capacity. Each alternative starts from the same base inputs.
+The last two constraints require each company to cover its assignments with its own regular and overtime hours. Cash expense $K$ consists of quote payments plus overtime premiums. The objective adds the assumed cost of deferring eligible work. With positive premiums, the least-cost plan uses overtime only for assigned hours above regular capacity.
 
-The team is reviewing minimum skill levels, a proposed 40-hour regular limit,
-overtime, and deferral. A minimum skill threshold would narrow the eligible
-pairs. Among qualified options, lower quotes already reduce the objective.
-Applying the 40-hour proposal requires clarifying whether the limit applies to
-each worker or each contractor company. If approved, overtime would add capped
-hours at a stated premium and deferral would let designated repairs move to a
-later week at a stated penalty.
-[Proposed extensions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/35)
+$$
+K=\sum_{(j,c)\in E}q_{jc}x_{jc}+\sum_{c\in C}p_cy_c,
+\qquad \min_{x,y,z}\left(K+\sum_{j\in D}v_jz_j\right).
+$$
+
+Five runs use the same equations. Starting from the normal 40-repair week, one run sets both of C’s capacities to zero. Another adds mandatory repairs J41 and J42 with all companies available. Two sensitivity runs multiply eligible deferral penalties by 0.75 and 1.25 separately under normal conditions. To interpret a cost difference, compare completed and deferred work alongside cash expense and total objective. [Formulation and scenario definitions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/9814c011da9bc20a9a8182a2301633fb57b3c74c/docs/formulation.md)
 
 ## Independent verification
 
-We used a synthetic example with three repairs and two contractors, each
-available for four hours. J2 needs three hours and only contractor A can do it.
-Giving the two-hour J1 to A would raise A's load to at least five hours.
-Therefore J1 must go to B, leaving two feasible choices for J3. Assigning J3 to A
-costs \$165 and uses four hours for A and two for B. Assigning J3 to B costs
-\$155 (\$55 + \$75 + \$25) and uses three hours for each contractor. The latter
-is the unique minimum in the original case.
-[Worked hand calculation](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/8c964dc9cbd3ddd8f121a1400b1e52ccf9568e13/tests/fixtures/weekly-assignment.md)
-
-Exhaustive enumeration matched the hand results in all three fixture cases.
-The independent checker then accepted four prepared result records, including
-both solutions for the tied case. It checked job coverage, quote eligibility,
-available hours, and consistency between solver status and solution
-availability. It recomputed cost from the input quotes. The test suite passed
-24 tests, including a regression test that rejected the feasible \$165
-assignment when it was reported as optimal for the original case. These tests
-verify the hand example and checker. The project runner comparison remains
-pending.
-[Checker and verification results](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/36)
-
 ### Comparison with Izzy’s project solver
 
-**Pending.** Run the project solver on the same three fixture cases. For each
-case, record the termination status, solution availability, assignments,
-contractor hours, solver-reported objective, and independently recomputed cost.
-Record the runner commit, solver version, run date, and reproduction command
-with the completed comparison.
+The three-repair hand check can be solved by inspection. All jobs are mandatory, overtime is unavailable, and A and B each have four regular hours. J2 takes three hours and only A quoted it. Giving the two-hour J1 to A would overload A, so J1 must go to B. That leaves only J3 to decide. Giving J3 to B costs \$55 + \$75 + \$25 = \$155. Giving it to A raises the total to \$165. [Hand calculation and input quotes](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/9814c011da9bc20a9a8182a2301633fb57b3c74c/tests/fixtures/weekly-assignment.md)
 
-| Fixture | Independent expectation | Observed solver result | Checker outcome |
+On December 2, 2026, Izzy’s solver at commit 10e47157 and Josh’s prototype ran on the same three cases using Gurobi 13.0.3. Each produced the outcomes below. The independent checker recomputed hours and costs using the returned assignments and original inputs. [Recorded solver comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
+
+| Fixture | Independent expectation | Observed solver status and assignment | Independent check |
 | --- | --- | --- | --- |
-| Original | Optimal at \$155. J1 and J3 go to B, J2 goes to A. Each contractor uses three hours. | Pending | Pending |
-| Tied quote | Raising B's J3 quote to \$35 gives two optima at \$165. J3 can go to either contractor. | Pending | Pending |
-| Reduced A capacity | Infeasible. A has two hours and is the only contractor eligible for the three-hour J2. Expect no assignment or objective. | Pending | Pending |
+| Original quotes | Unique optimum of \$155 | Optimal. J1 → B, J2 → A, J3 → B. | A and B each used 3 h. Quotes totaled \$155. |
+| B’s quote for J3 raised to \$35 | Either company can take J3 at an optimum of \$165. | Optimal. J1 → B, J2 → A, J3 → B. | A and B each used 3 h. Quotes totaled \$165. Assigning J3 to A also satisfies the hand check. |
+| A’s capacity reduced to 2 h | Infeasible because J2 alone needs 3 h from A. | Infeasible. No solution, assignments, or objective. | The capacity shortfall establishes infeasibility independently. |
 
-Either equal-cost assignment passes the tied case. A time-limited run with a
-feasible assignment should be reported with its termination status and any
-available bound or gap. The checker can confirm feasibility and cost for that
-assignment. The hand calculation supplies the independent evidence for
-optimality and infeasibility in this small fixture.
+### Overtime, deferrals, and the greedy benchmark
+
+Two small cases isolate the cost components that the original fixture sets to zero. Both the optimizer and the fixed-order greedy benchmark matched the hand calculations. [Worked examples](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/9814c011da9bc20a9a8182a2301633fb57b3c74c/docs/formulation.md#two-worked-examples-for-overtime-and-deferral)
+
+| Case | Observed decision | Cash expense | Objective |
+| --- | --- | ---: | ---: |
+| Mandatory five-hour repair with four regular hours available | A completes it using one overtime hour. The quote is \$100 and the overtime premium is \$20. | \$120 | \$120 |
+| Mandatory \$60 repair and optional \$30 repair with a \$12 deferral penalty | A completes the mandatory repair and defers the optional one. Both would fit within regular hours. Completing both would cost \$90. | \$60 | \$72 |
+
+The checker accepted ten actual outputs across the five small cases, one from each method per case. On the original fixture, the greedy benchmark assigned J1 to A and then ran out of capacity for J2. The optimizer found the \$155 plan by reserving A for J2. This explains how a greedy dead end can occur on a feasible problem. Regression tests confirmed that the checker rejected omitted mandatory work, excess overtime, and incorrect cash expenses or objectives. The hand calculations establish the small-case optima. For larger runs, the checker verifies assignment feasibility and cost accounting, while optimality additionally depends on the solver’s termination status and bound. [Checker evidence and reproduction instructions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/59625e618a8d116345f5d1759ac0fb1ebb68fc45/docs/verification.md#check-a-project-result)
+
+### Pending full-workbook comparison
+
+Once Izzy supplies the integrated base and scenario outputs under #23, Josh will check assignments, deferred jobs, company hours, cash expense, and objective against the inputs for each run. That verification will accompany Izzy’s numerical results. [Full-workbook verification handoff](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7363931384)
 
 ---
 
-Anete can incorporate [Josh's AI-use note](../../AI_USE.md#model-and-verification-report-draft)
-into the team's AI-use statement.
+[Josh’s AI-use note for the team statement](../../AI_USE.md#model-and-verification-report-draft).

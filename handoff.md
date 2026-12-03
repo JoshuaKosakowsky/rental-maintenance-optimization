@@ -12,10 +12,17 @@ The public repository foundation is ready for team implementation. Start at the
   `uv run --locked python scripts/check_solution_example.py` (4/4 sample
   results), and `uv run --locked pytest -q` (24 passed) in the formulation
   worktree with the checker changes.
-- The draft includes a table for Izzy's project solver results. Josh and Izzy
-  will add the observed status, assignments, and independently recomputed cost
-  before report integration. The team still needs to confirm the optional
-  skill, capacity, overtime, and deferral rules.
+- The December 2 report for Anete explains the expanded model in
+  PR #35, gives the three observed solver outcomes from #18, and documents
+  the overtime and optional-deferral cases checked in #19. The linked AI-use
+  note covers Josh's contribution. Anete can incorporate these sections now.
+  After Izzy posts the integrated runs on #23, Josh verifies them on #19
+  and updates the full-workbook comparison.
+- On the report checkout, Ruff lint and format, pytest (2 tests),
+  `scripts/check_repository.py` and `git diff --check` passed. On checker
+  commit `59625e61`, pytest passed 40 tests, the baseline solver output
+  passed 3/3 comparisons, and the saved deferral benchmark reproduced
+  $60 cash expense and a $72 objective.
 
 ## Repository setup
 
