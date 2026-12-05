@@ -6,6 +6,7 @@ import json
 import platform
 import subprocess
 import tomllib
+import argparse
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
@@ -632,3 +633,103 @@ def save_results(
             indent=4,
             allow_nan=False,
         )
+
+
+def main():
+    """Run all rental maintenance numerical experiments."""
+
+    # 1. Read command-line arguments
+    parser = argparse.ArgumentParser(description="Run rental maintenance numerical experiments.")
+
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/scenarios.toml"),
+        help="Scenario configuration file.",
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("outputs"),
+        help="Directory for numerical results.",
+    )
+
+    args = parser.parse_args()
+
+    # 2. Load the scenario configuration
+    project_root = get_project_root()
+
+    configuration_path = project_root / args.config
+
+    configuration = load_configuration(configuration_path)
+
+    # 3. Identify the common workbook
+    workbook_paths = {
+        (project_root / configuration["scenarios"][scenario]["workbook"]).resolve()
+        for scenario in SCENARIOS
+    }
+
+    if len(workbook_paths) != 1:
+        raise ValueError("All scenarios must use the same source workbook.")
+
+    input_path = workbook_paths.pop()
+
+    if not input_path.is_file():
+        raise FileNotFoundError(f"Workbook not found: {input_path}")
+
+    # 4. Load and convert workbook data
+    from rental_maintenance.data import load_workbook_data
+
+    data = load_workbook_data(input_path)
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    # 5. Record reproducibility information
+    metadata = get_run_metadata(
+        "all_experiments",
+        input_path,
+        configuration,
+    )
+
+    metadata["configuration_file"] = str(configuration_path)
+    metadata["configuration_sha256"] = calculate_checksum(configuration_path)
+
+    # 6. Run numerical experiments
+    results = run_all_experiments(
+        inputs,
+        base_jobs,
+        priorities,
+        configuration,
+    )
+
+    # 7. Save numerical results
+    output_directory = project_root / args.output
+
+    save_results(
+        results,
+        metadata,
+        output_directory,
+    )
+
+    # 8. Display experiment results
+    print("\nRental Maintenance Numerical Experiments")
+    print("-" * 60)
+
+    for scenario, result in results.items():
+        status = result["status"]
+        objective = result["objective"]
+
+        if result["has_solution"]:
+            print(f"{scenario:25s} | {status:16s} | ${objective:,.2f}")
+        else:
+            print(f"{scenario:25s} | {status:16s} | No solution")
+
+    print("-" * 60)
+    print(f"Results saved to: {output_directory}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
