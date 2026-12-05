@@ -1,12 +1,12 @@
 """Configure and run rental maintenance optimization scenarios."""
 
+import argparse
 import csv
 import hashlib
 import json
 import platform
 import subprocess
 import tomllib
-import argparse
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
