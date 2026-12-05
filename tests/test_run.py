@@ -3,6 +3,7 @@
 import csv
 import json
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,10 +11,13 @@ import rental_maintenance.run as runner
 from rental_maintenance.model import ModelInputs
 from rental_maintenance.run import (
     calculate_checksum,
+    convert_workbook_data,
     get_run_metadata,
     load_configuration,
     prepare_scenario,
+    run_all_experiments,
     run_all_scenarios,
+    run_greedy_benchmark,
     run_scenario,
     save_results,
 )
@@ -463,7 +467,6 @@ def test_save_infeasible_results(tmp_path):
     # Verify no assignments are reported
     with (tmp_path / "assignments.csv").open(encoding="utf-8") as file:
         assignments = list(csv.DictReader(file))
-
     assert assignments == []
 
 
@@ -545,3 +548,360 @@ def test_git_provenance_without_git(monkeypatch):
 
     assert runner.get_git_commit() is None
     assert runner.get_git_status() is None
+
+
+def workbook_example_data():
+    """Create workbook-style records for integration testing."""
+
+    inputs, base_jobs = scenario_example_inputs()
+
+    # Job records
+    jobs = {
+        j: SimpleNamespace(
+            hours=inputs.hours[j],
+            priority=2 if inputs.can_defer[j] else 1,
+            can_defer=inputs.can_defer[j],
+            deferral_penalty=inputs.deferral_penalty[j],
+            base_job=j in base_jobs,
+        )
+        for j in inputs.hours
+    }
+
+    # Contractor records
+    contractors = {
+        c: SimpleNamespace(
+            regular_hours=inputs.regular_hours[c],
+            max_overtime=inputs.max_overtime[c],
+            overtime_surcharge=inputs.overtime_surcharge[c],
+        )
+        for c in inputs.regular_hours
+    }
+
+    # Eligible contractor quotes
+    quotes_by_job = {}
+
+    for (j, c), cost in inputs.quotes.items():
+        quotes_by_job.setdefault(j, {})[c] = cost
+
+    return SimpleNamespace(
+        jobs=jobs,
+        contractors=contractors,
+        quotes_by_job=quotes_by_job,
+    )
+
+
+def test_convert_workbook_data():
+    """Verify that workbook parameters are transferred correctly."""
+
+    data = workbook_example_data()
+
+    expected_inputs, expected_base_jobs = scenario_example_inputs()
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    # Verify model parameters
+    assert inputs.hours == expected_inputs.hours
+    assert inputs.quotes == expected_inputs.quotes
+    assert inputs.regular_hours == expected_inputs.regular_hours
+    assert inputs.max_overtime == expected_inputs.max_overtime
+    assert inputs.overtime_surcharge == expected_inputs.overtime_surcharge
+    assert inputs.can_defer == expected_inputs.can_defer
+    assert inputs.deferral_penalty == expected_inputs.deferral_penalty
+
+    # Verify job selection
+    assert base_jobs == expected_base_jobs
+
+    # Verify priorities
+    assert priorities == {
+        "J1": 1,
+        "J2": 1,
+        "J3": 2,
+        "J4": 1,
+        "J5": 1,
+    }
+
+
+def test_convert_zero_cost_quote():
+    """Preserve eligibility when a contractor quote is zero."""
+
+    data = workbook_example_data()
+
+    data.quotes_by_job["J1"]["A"] = 0
+
+    inputs, _, _ = convert_workbook_data(data)
+
+    assert ("J1", "A") in inputs.quotes
+    assert inputs.quotes[("J1", "A")] == 0
+
+    # Missing quotes remain ineligible
+    assert ("J1", "C") not in inputs.quotes
+
+
+def test_convert_job_without_quotes():
+    """Retain jobs that do not have eligible contractors."""
+
+    data = workbook_example_data()
+
+    del data.quotes_by_job["J2"]
+
+    inputs, base_jobs, _ = convert_workbook_data(data)
+
+    assert "J2" in inputs.hours
+    assert "J2" in base_jobs
+
+    assert not any(j == "J2" for j, c in inputs.quotes)
+
+
+@pytest.mark.parametrize("priority", [None, 0, 4, True])
+def test_convert_invalid_priority(priority):
+    """Reject missing or invalid repair priorities."""
+
+    data = workbook_example_data()
+
+    data.jobs["J1"].priority = priority
+
+    with pytest.raises(ValueError, match="priority"):
+        convert_workbook_data(data)
+
+
+def test_convert_priority_one_deferral():
+    """Reject optional deferral for a priority 1 repair."""
+
+    data = workbook_example_data()
+
+    data.jobs["J1"].can_defer = True
+
+    with pytest.raises(ValueError, match="must be mandatory"):
+        convert_workbook_data(data)
+
+
+@pytest.mark.parametrize(
+    "field, message",
+    [
+        ("can_defer", "deferral eligibility"),
+        ("deferral_penalty", "deferral penalty"),
+        ("base_job", "base job flag"),
+    ],
+)
+def test_convert_missing_job_parameters(field, message):
+    """Reject incomplete job parameters."""
+
+    data = workbook_example_data()
+
+    setattr(data.jobs["J1"], field, None)
+
+    with pytest.raises(ValueError, match=message):
+        convert_workbook_data(data)
+
+
+@pytest.mark.parametrize(
+    "field, message",
+    [
+        ("max_overtime", "overtime limit"),
+        ("overtime_surcharge", "overtime surcharge"),
+    ],
+)
+def test_convert_missing_contractor_parameters(field, message):
+    """Reject incomplete contractor parameters."""
+
+    data = workbook_example_data()
+
+    setattr(data.contractors["A"], field, None)
+
+    with pytest.raises(ValueError, match=message):
+        convert_workbook_data(data)
+
+
+def test_convert_no_base_jobs():
+    """Reject a workbook without selected base repairs."""
+
+    data = workbook_example_data()
+
+    for job in data.jobs.values():
+        job.base_job = False
+
+    with pytest.raises(ValueError, match="No base repair jobs"):
+        convert_workbook_data(data)
+
+
+def test_run_greedy_benchmark():
+    """Verify that the benchmark uses the base workload."""
+
+    data = workbook_example_data()
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    greedy = run_greedy_benchmark(
+        inputs,
+        base_jobs,
+        priorities,
+    )
+
+    optimized = run_scenario(
+        inputs,
+        base_jobs,
+        "base",
+    )
+
+    assert greedy["scenario"] == "greedy_base"
+    assert greedy["status"] == "GREEDY_FEASIBLE"
+    assert greedy["has_solution"] is True
+
+    # Verify equivalent input workloads
+    assert set(greedy["job_ids"]) == base_jobs
+    assert greedy["job_ids"] == optimized["job_ids"]
+    assert greedy["total_jobs"] == optimized["total_jobs"]
+    assert greedy["total_required_hours"] == optimized["total_required_hours"]
+    assert greedy["total_capacity"] == optimized["total_capacity"]
+
+    # Verify independently expected costs
+    assert greedy["objective"] == pytest.approx(160)
+    assert optimized["objective"] == pytest.approx(155)
+
+    # Verify completed workloads
+    assert greedy["completed_jobs"] == 3
+    assert optimized["completed_jobs"] == 3
+    assert greedy["deferred_jobs"] == []
+    assert optimized["deferred_jobs"] == []
+
+
+def test_run_all_experiments():
+    """Verify execution of all six numerical experiments."""
+
+    data = workbook_example_data()
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    configuration = load_configuration("configs/scenarios.toml")
+
+    # Use the synthetic additional repair IDs
+    configuration["scenarios"]["additional_repairs"]["additional_job_ids"] = ["J4", "J5"]
+
+    results = run_all_experiments(
+        inputs,
+        base_jobs,
+        priorities,
+        configuration,
+    )
+
+    assert len(results) == 6
+
+    assert set(results) == {
+        "greedy_base",
+        "base",
+        "contractor_unavailable",
+        "additional_repairs",
+        "lower_penalties",
+        "higher_penalties",
+    }
+
+    assert results["greedy_base"]["status"] == "GREEDY_FEASIBLE"
+    assert results["greedy_base"]["objective"] == pytest.approx(160)
+
+    assert results["base"]["objective"] == pytest.approx(155)
+    assert results["additional_repairs"]["objective"] == pytest.approx(265)
+
+    assert results["additional_repairs"]["total_jobs"] == 5
+    assert results["contractor_unavailable"]["total_capacity"] == 12
+
+    # Every synthetic scenario has a feasible solution
+    for result in results.values():
+        assert result["has_solution"] is True
+
+
+def test_save_greedy_results(tmp_path):
+    """Export benchmark results without Gurobi-specific statistics."""
+
+    data = workbook_example_data()
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    greedy = run_greedy_benchmark(
+        inputs,
+        base_jobs,
+        priorities,
+    )
+
+    save_results(
+        {"greedy_base": greedy},
+        {},
+        tmp_path,
+    )
+
+    # Verify summary
+    with (tmp_path / "summary.csv").open(encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+
+    assert len(rows) == 1
+    assert rows[0]["scenario"] == "greedy_base"
+    assert rows[0]["status"] == "GREEDY_FEASIBLE"
+    assert float(rows[0]["objective_usd"]) == pytest.approx(160)
+
+    # Solver-specific fields do not apply to greedy
+    assert rows[0]["objective_bound_usd"] == ""
+    assert rows[0]["optimality_gap"] == ""
+    assert rows[0]["runtime_seconds"] == ""
+
+    # Verify assignments
+    with (tmp_path / "assignments.csv").open(encoding="utf-8") as file:
+        assignments = list(csv.DictReader(file))
+
+    assert len(assignments) == 3
+
+    # Verify raw result
+    with (tmp_path / "run_metadata.json").open(encoding="utf-8") as file:
+        record = json.load(file)
+
+    assert record["results"]["greedy_base"]["objective"] == pytest.approx(160)
+
+
+def test_save_greedy_failure(tmp_path):
+    """Retain failure diagnostics without reporting a feasible solution."""
+
+    data = workbook_example_data()
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    # Remove A's overtime capacity to create a greedy dead end
+    inputs.max_overtime["A"] = 0
+
+    greedy = run_greedy_benchmark(
+        inputs,
+        base_jobs,
+        priorities,
+    )
+
+    assert greedy["status"] == "GREEDY_FAILED"
+    assert greedy["has_solution"] is False
+    assert greedy["objective"] is None
+
+    save_results(
+        {"greedy_base": greedy},
+        {},
+        tmp_path,
+    )
+
+    # Verify that no completed objective is reported
+    with (tmp_path / "summary.csv").open(encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+
+    assert rows[0]["status"] == "GREEDY_FAILED"
+    assert rows[0]["objective_usd"] == ""
+    assert rows[0]["cash_expenses_usd"] == ""
+
+    # Partial work must not appear as a feasible assignment
+    with (tmp_path / "assignments.csv").open(encoding="utf-8") as file:
+        assignments = list(csv.DictReader(file))
+
+    assert assignments == []
+
+    # Verify that failure diagnostics remain available
+    with (tmp_path / "run_metadata.json").open(encoding="utf-8") as file:
+        record = json.load(file)
+
+    result = record["results"]["greedy_base"]
+
+    assert result["failed_job"] == "J2"
+    assert result["unassigned_jobs"] == ["J2", "J3"]
+    assert result["partial_assignments"] == [["J1", "A"]]
+    assert result["objective"] is None
