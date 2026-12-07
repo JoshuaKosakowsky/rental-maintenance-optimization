@@ -95,6 +95,34 @@ $72 objective). On the original three-job fixture the benchmark stopped at J2
 while the optimizer found the known $155 solution. Full-workbook results await
 the integrated project run.
 
+## Five cases against the merged solver and benchmark
+
+On December 6, Codex ran both methods from main at `c47c308` with the
+formulation from #35 at `1727f14` and Gurobi 13.0.3. Each run produced a
+fresh JSON result. The independent CLI read that result alongside a separate
+scenario input file. All ten checks passed.
+
+| Case | Optimizer | Fixed-order greedy |
+| --- | --- | --- |
+| Original fixture | J1 → B, J2 → A, J3 → B. Cash and objective $155. | Stopped at J2 after assigning J1 to A. |
+| Tied quote | Same observed assignments. Cash and objective $165. J3 → A is also optimal. | Stopped at J2 after assigning J1 to A. |
+| Reduced A capacity | Infeasible. J2 needs three hours and A has two. | Stopped at J2 after assigning J1 to A. |
+| Mandatory overtime | M → A, one overtime hour. Cash and objective $120. | Same assignment, overtime and totals. |
+| Optional deferral | M → A, O deferred. Cash $60 plus $12 penalty gives a $72 objective. | Same assignment, deferral and totals. |
+
+In the three greedy dead ends J2 and J3 remained unassigned, and the benchmark
+returned no objective. Independent enumeration establishes infeasibility for
+the reduced-capacity case and identifies the two tied optima. The larger
+workbook scenarios remain pending under #23 and #19.
+
+Run these commands from the repository root to enumerate the baseline cases
+and regenerate the ten native results. The second command prints each check.
+
+```powershell
+uv run --locked python scripts/check_hand_example.py
+uv run --locked pytest -q -s tests/test_native_hand_cases.py
+```
+
 ## Evidence to record when work is completed
 
 For each check, record the tester, date, source commit, input/version, command,
