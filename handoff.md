@@ -1,5 +1,16 @@
 # Current handoff
 
+## PR #38 after the solver and benchmark merges
+
+The loader branch includes `main` at `c47c308`. The combined suite passed all
+72 tests on Windows with Python 3.12.14. Ruff, repository validation and both
+dependency export checks passed. Reading Dora’s original base and outage
+workbooks through the CLI returned 42 jobs, 3 contractors, 77 quotes and zero
+jobs without quotes for each. Both SHA-256 hashes matched before and after.
+
+Izzy’s remaining review is the CLI path question below. Full-workbook solver
+and benchmark runs belong to #23 after the runner is connected to the loader.
+
 ## Workbook path review for PR #38
 
 CodeQL traced the positional argument in the local validation command to the
@@ -51,3 +62,43 @@ The public repository foundation is ready for team implementation. Start at the
 - Agree on the schema and scope before wiring the loader into the model. The
   loader preserves the draft workload, overtime, and deferral fields for a
   later runner to interpret.
+
+## December 2 — Optimization model and scenario runner handoff
+
+Branch: `feat/21-optimization-model`. Refs #21, PR #40.
+
+Implemented:
+- Reusable Gurobi optimization model with contractor eligibility, capacity, overtime, and repair deferral constraints.
+- Configurable scenario runner covering the base case, contractor outage, additional urgent repairs, and deferral penalty sensitivity.
+- CSV and JSON output generation, solver information, input checksums, and reproducibility metadata.
+- Git provenance corrections following PR #40 review, including project-root validation and handling unavailable Git information.
+
+Verification:
+- Python 3.12.14 and Gurobi 13.0.3.
+- All 41 automated tests passed locally on Windows.
+- Ruff linting and formatting checks passed.
+- Repository validation passed for 58 files.
+- Verified small hand-calculated optimization examples and tested Git provenance under different working-directory and source-archive conditions.
+
+Remaining work:
+- Integrate the approved workbook loader.
+- Complete command-line execution.
+- Execute the full project dataset.
+- Integrate independent feasibility and cost verification.
+
+The standalone implementation is ready for further review. Full project numerical results have not yet been generated.
+
+## Fixed-order greedy benchmark — Issue #22
+
+- Branch: `feat/22-greedy-benchmark`.
+- Implemented a reusable greedy benchmark in `src/rental_maintenance/baseline.py`.
+- Processes repairs in priority order, using job ID to break priority ties.
+- Selects eligible contractors based on remaining capacity and incremental assignment cost, including overtime premiums. Equal-cost contractor choices are resolved by contractor ID.
+- Allows eligible repair deferrals when the penalty is strictly lower than the available assignment cost or when no feasible assignment exists.
+- Reports unsuccessful benchmark execution when a mandatory repair cannot be assigned.
+- Returns assignments, deferred repairs, contractor utilization, repair costs, overtime costs, deferral penalties, and total modeled objective for successful runs.
+- Added 11 automated benchmark tests covering eligibility, priority ordering, tie-breaking, capacity, overtime, deferral, and greedy failure.
+- Confirmed that the greedy benchmark can fail on the three-job fixture even though the optimization model finds a feasible $155 solution.
+- Combined verification: 52/52 pytest tests passed on Windows with Python 3.12.14. Ruff linting, formatting, and repository validation for 60 files also passed.
+- Remaining work: integrate the approved workbook loader, connect the benchmark to the scenario runner, execute the project dataset, and complete independent verification.
+- Addressed PR #41 review feedback by explicitly reporting ordered unassigned jobs when the greedy benchmark fails. Added regression coverage distinguishing intentional deferrals from unprocessed repairs while preserving the failure status and null objective.
