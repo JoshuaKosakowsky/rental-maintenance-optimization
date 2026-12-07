@@ -2,52 +2,40 @@
 
 ## Repository foundation
 
-Joshua used OpenAI Codex to review the supplied proposal and instructor guidelines,
-recommend and create the repository scaffold, prepare planning issues, transfer
-proposal comments, configure dependencies and CI, and document review boundaries.
-The foundation does not contain an AI-invented project dataset, completed rental
-optimization model, numerical findings, or final report.
+Joshua used OpenAI Codex to review the supplied proposal and instructor guidelines, recommend and create the repository scaffold, prepare planning issues, transfer proposal comments, configure dependencies and CI, and document review boundaries.
 
-Verification evidence for the setup is recorded in `docs/repository-setup.md` and
-the associated GitHub Actions runs. Environment tests are distinct from the future
-independent model verification led by Josh.
+The foundation does not contain an AI-invented project dataset, completed rental optimization model, numerical findings, or final report.
+
+Verification evidence for the setup is recorded in `docs/repository-setup.md` and the associated GitHub Actions runs. Environment tests are distinct from independent model verification.
 
 ## Automated reviewer disclosure
 
-JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and
-JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed
-as such and are not counted as a second human's review or another teammate's work.
-The reviewer never writes code or modifies project files. Its Windows runtime must
-be separately configured and verified; repository documentation is not installation.
+JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed as such and are not counted as a second human's review or another teammate's work.
+
+The reviewer never writes code or modifies project files. Its Windows runtime must be separately configured and verified; repository documentation is not installation.
+
+## Team contributions
+
+| Member | AI tools | Major AI assistance | Verification and validation |
+| --- | --- | --- | --- |
+| Dora | To be supplied by Dora | To be supplied by Dora | To be supplied by Dora |
+| Josh | OpenAI Codex | Repository setup, formulation and workbook mapping, synthetic hand examples, and the independent enumeration script. | Checked repository setup and CI, enumerated all three baseline cases, and checked both overtime and deferral examples against the merged solver. |
+| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Full dataset execution and independent verification remain pending. |
+| Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
 
 ## Formulation and hand-check draft
 
-Joshua used OpenAI Codex to draft the baseline equations and a small synthetic
-verification fixture. Codex wrote the independent example checker and ran it
-to cross-check the expected outcomes by exhaustive enumeration. Josh's hand
-review and comparison with the project optimizer are pending.
-Codex expanded the formulation for team review with conditional equations
-for skill requirements, overtime, and deferral, plus an explicit mapping
-to the draft workbook and controlled changes for each scenario.
+Josh used Codex to draft the baseline equations, map Dora's workbook fields,
+and explore skill, overtime and deferral options. The December 2 revision
+follows the working scope in PR #39. Codex wrote the three-job enumeration
+script and the synthetic overtime and deferral examples. It compared the
+expected assignments and costs with Izzy's model on PR #40 and repeated the
+checks after the solver and benchmark reached main at `c47c308`. The initial
+[solver comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
+records the outcomes for the three baseline cases.
 
-For the December 2 revision of #17, Josh used Codex to update the formulation
-against Dora's expanded scope in PR #39 and compare its variables, objective
-and constraints with Izzy's model in PR #40. Codex reran the existing
-three-job hand check. The project solver comparison is recorded in
-[issue #18](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520).
+## Final AI-use statement
 
-## Contributions to complete during the project
+Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
 
-For the worked examples in #17, Codex selected synthetic inputs, wrote out the
-expected costs and assignments, then ran Izzy's solver to check both outcomes.
-
-| Member | Major AI tools and assistance | How important outputs were verified |
-| --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora |
-| Josh | Foundation assistance described above; add later substantive assistance | Add model/verification evidence as completed |
-| Izzy | To be supplied by Izzy | To be supplied by Izzy |
-| Anete | To be supplied by Anete | To be supplied by Anete |
-
-Before submission, combine these notes into a brief practical statement describing
-tools, contributions, and checks. Do not invent another member's usage. A complete
-prompt transcript is not required by the instructor.
+Each team member is responsible for confirming the accuracy of their own disclosure. Do not invent another member's usage. A complete prompt transcript is not required by the instructor.
