@@ -2,8 +2,8 @@
 
 Dora (`chinchillad-ux`) leads the synthetic dataset: 40 base repair jobs across
 20 rental houses, three contractor companies and one planning week. Scope,
-overtime, priorities and optional deferrals follow the documentation in PR #39;
-merge #39 before this data intake in PR #34. The original course documents remain
+overtime, priorities and optional deferrals follow the documentation merged in
+PR #39 at `cd06c17`. This data intake is tracked in PR #34. Original course documents remain
 outside the public repository.
 
 ## Files and provenance

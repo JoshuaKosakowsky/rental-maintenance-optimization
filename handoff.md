@@ -2,7 +2,10 @@
 
 ## December 8 — PR #34 dataset documentation reconciliation
 
-Branch: `codex/14-dora-draft-inputs`. Refs #14, #15, #16; depends on #39.
+Branch: `codex/14-dora-draft-inputs`. Refs #14, #15, #16.
+PR #39 merged first at `cd06c17` on December 8. Its squash tree matches the
+reviewed scope head `545ff9c`. The branch was refreshed against the actual
+main commit, retaining the reconciled data docs and all original Office bytes.
 
 Merged the current #39 scope branch (including main's loader/model/benchmark)
 into the input-intake branch and resolved README, data README and handoff
@@ -31,8 +34,9 @@ Checks on Windows, Python 3.12.14, uv 0.12.19, Gurobi 13.0.3:
 - Workbook relationship, priorities, workload selection and capacity-isolation
   assertions passed. Staged whitespace checks passed; no unresolved files remain.
 
-Merge order: #39 first, then fresh CI and eligible independent review of #34.
-Do not bypass draft status, review holds, or branch protections. This contributor
+Dependency #39 is merged. PR #34 can leave its dependency-only draft hold
+and receive fresh CI and eligible independent review. Do not bypass other
+author holds or branch protections. This contributor
 must not approve their own changes. Full integrated numerical runs and report
 acceptance remain tracked under #44, #23, #19 and #24.
 
