@@ -12,7 +12,7 @@ completed sections; she is not responsible for writing everyone else's work.
 
 Dora prepared the [problem, data, and assumptions draft](Rental_Maintenance_Problem_and_Data_draft.docx)
 for team review. The [data notes](../../data/README.md) link the workbooks and
-the open scope decisions.
+the reconciled scope, assumptions and verification status.
 
 Include the main questions and a summary of findings in the integrated report.
 The format of working section files can be agreed by the team. Avoid concurrent

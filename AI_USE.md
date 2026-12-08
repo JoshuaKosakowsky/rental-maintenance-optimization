@@ -2,15 +2,11 @@
 
 ## Repository foundation
 
-Joshua used OpenAI Codex to review the supplied proposal and instructor guidelines,
-recommend and create the repository scaffold, prepare planning issues, transfer
-proposal comments, configure dependencies and CI, and document review boundaries.
-The foundation does not contain an AI-invented project dataset, completed rental
-optimization model, numerical findings, or final report.
+Joshua used OpenAI Codex to review the supplied proposal and instructor guidelines, recommend and create the repository scaffold, prepare planning issues, transfer proposal comments, configure dependencies and CI, and document review boundaries.
 
-Verification evidence for the setup is recorded in `docs/repository-setup.md` and
-the associated GitHub Actions runs. Environment tests are distinct from the future
-independent model verification led by Josh.
+The foundation does not contain an AI-invented project dataset, completed rental optimization model, numerical findings, or final report.
+
+Verification evidence for the setup is recorded in `docs/repository-setup.md` and the associated GitHub Actions runs. Environment tests are distinct from independent model verification.
 
 ## Dora's draft input intake
 
@@ -21,21 +17,44 @@ dataset and writing is included in her [draft section](reports/sections/Rental_M
 
 ## Automated reviewer disclosure
 
-JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and
-JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed
-as such and are not counted as a second human's review or another teammate's work.
-The reviewer never writes code or modifies project files. Its Windows runtime must
-be separately configured and verified; repository documentation is not installation.
+JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed as such and are not counted as a second human's review or another teammate's work.
 
-## Contributions to complete during the project
+The reviewer never writes code or modifies project files. Its Windows runtime must be separately configured and verified; repository documentation is not installation.
 
-| Member | Major AI tools and assistance | How important outputs were verified |
-| --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora |
-| Josh | Foundation assistance described above; add later substantive assistance | Add model/verification evidence as completed |
-| Izzy | To be supplied by Izzy | To be supplied by Izzy |
-| Anete | To be supplied by Anete | To be supplied by Anete |
+## Team contributions
 
-Before submission, combine these notes into a brief practical statement describing
-tools, contributions, and checks. Do not invent another member's usage. A complete
-prompt transcript is not required by the instructor.
+| Member | AI tools | Major AI assistance | Verification and validation |
+| --- | --- | --- | --- |
+| Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
+| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented by Josh. |
+| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
+| Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
+
+## Workbook input code
+
+Joshua used OpenAI Codex to implement the XLSX loader, draft the input contract,
+and add data validation tests. Codex verified the loader against Dora's two
+workbooks and a generated large workbook. See [handoff.md](handoff.md) for the
+checks and scope decisions still under review.
+
+For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
+CLI caller, added path-selection regression tests, and reran the CLI on both
+workbooks. After Izzy confirmed how the local runner selects its configuration,
+Codex reproduced the working-directory regression, restored the documented
+path behavior, and reran the tests and both original workbooks.
+
+Codex also reconciled the loader branch with the merged optimizer and benchmark.
+
+## PR #34 documentation reconciliation
+
+Dora used ChatGPT/Codex to reconcile the input-intake branch with current main
+and the reviewed scope documentation in PR #39, document Priority and scenario
+selection, and preserve the supplied workbook and report bytes. Verification
+commands and outcomes are recorded in handoff.md. No final report rewriting,
+model changes or final integrated numerical claims are part of this update.
+
+## Final AI-use statement
+
+Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
+
+Each team member is responsible for confirming the accuracy of their own disclosure. Do not invent another member's usage. A complete prompt transcript is not required by the instructor.
