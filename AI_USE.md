@@ -18,10 +18,25 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 
 | Member | AI tools | Major AI assistance | Verification and validation |
 | --- | --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora | To be supplied by Dora |
+| Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
 | Josh | OpenAI Codex | Repository setup, formulation, hand checks, and drafting the model and verification sections. | Compared solver and benchmark outputs with hand calculations and independently checked assignments, hours, and costs. |
-| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Full dataset execution and independent verification remain pending. |
+| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
+
+## Workbook input code
+
+Joshua used OpenAI Codex to implement the XLSX loader, draft the input contract,
+and add data validation tests. Codex verified the loader against Dora's two
+workbooks and a generated large workbook. See [handoff.md](handoff.md) for the
+checks and scope decisions still under review.
+
+For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
+CLI caller, added path-selection regression tests, and reran the CLI on both
+workbooks. After Izzy confirmed how the local runner selects its configuration,
+Codex reproduced the working-directory regression, restored the documented
+path behavior, and reran the tests and both original workbooks.
+
+Codex also reconciled the loader branch with the merged optimizer and benchmark.
 
 ## Model and verification report draft
 
@@ -36,7 +51,7 @@ and [expanded checker evidence](https://github.com/JoshuaKosakowsky/rental-maint
 support the report tables. Automated PR reviews acting for Josh were AI-assisted.
 The integrated workbook results still require independent verification.
 
-Codex updated the report table from the ten independently checked outputs on PR #36 at `7e8e5a7`. Full-workbook verification awaits Izzy’s #23 outputs.
+Codex updated the report table from the ten independently checked outputs on PR #36 at `7e8e5a7`. Codex refreshed the report against the scope adopted in #39. Josh will check Izzy’s integrated workbook run after she posts it on #23.
 
 ## Final AI-use statement
 
