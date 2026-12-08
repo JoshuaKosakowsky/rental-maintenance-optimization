@@ -2,10 +2,13 @@
 
 Dora leads the synthetic project data: 40 base repair jobs across 20 rental
 houses and three contractor companies over one week. Inputs have been prepared
-outside Git per Dora; this documentation change does not upload or validate
-the actual workbooks.
+outside Git per Dora; the dataset and report draft are tracked in PR #34.
 
-The planned Excel inputs contain Jobs, Contractors, Quotes and Notes worksheets.
+For the XLSX format, see the [workbook input contract](workbook-inputs.md)
+for required columns, units, missing values, and validation rules. The workbook
+loader was merged through PR #38.
+
+The Excel inputs contain Jobs, Contractors, Quotes and Notes worksheets.
 Jobs J01–J40 are base records (BaseJob=1); J41 and J42 are additional urgent
 scenario records (BaseJob=0). Jobs include property identifiers, descriptions,
 priority, required labor hours, CanDefer and deferral penalties. Contractors
@@ -45,7 +48,18 @@ materials, prices and durations are assumed known.
 - Sensitivity: normal base workload, optional penalties multiplied separately
   by 0.75 and 1.25.
 
+The fixed-order greedy benchmark uses the same base workload and normal
+contractor availability as the optimized base case.
+
+## Data integration and verification
+
 Store reviewed base inputs in `base/` and explicit scenario changes in
-`scenarios/`. Confirm exact schema, validation and loading with Josh and Izzy
-before dependent implementation. Never publish tenant names, addresses,
-contact details, credentials or original course documents.
+`scenarios/`. Scenario-specific adjustments are controlled through
+`configs/scenarios.toml`.
+
+Workbook loading and input validation are implemented in PR #38. Dataset
+review and publication are tracked in PR #34. Final integrated numerical
+experiments and independent verification are tracked under #23 and #19.
+
+Never publish tenant names, addresses, contact details, credentials or original
+course documents.

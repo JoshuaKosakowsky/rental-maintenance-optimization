@@ -23,6 +23,21 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 | Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
 
+## Workbook input code
+
+Joshua used OpenAI Codex to implement the XLSX loader, draft the input contract,
+and add data validation tests. Codex verified the loader against Dora's two
+workbooks and a generated large workbook. See [handoff.md](handoff.md) for the
+checks and scope decisions still under review.
+
+For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
+CLI caller, added path-selection regression tests, and reran the CLI on both
+workbooks. After Izzy confirmed how the local runner selects its configuration,
+Codex reproduced the working-directory regression, restored the documented
+path behavior, and reran the tests and both original workbooks.
+
+Codex also reconciled the loader branch with the merged optimizer and benchmark.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
