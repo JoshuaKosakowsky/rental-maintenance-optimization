@@ -1,5 +1,8 @@
 # Data ownership and documentation
 
+For Dora’s proposed XLSX format, see the [workbook input contract](workbook-inputs.md)
+for required columns, units, missing values, and validation rules.
+
 Dora leads the project data. The approved scope is eight repair jobs across six
 rental houses and three contractors for one week, using justified synthetic data.
 No project dataset has been created yet.
