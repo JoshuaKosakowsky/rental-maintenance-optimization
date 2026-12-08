@@ -25,7 +25,9 @@ reviewer to assess. Zero contractor capacity is valid.
 `load_workbook_data(path)` accepts the workbook selected by the local operator.
 Relative paths start at the current working directory. Absolute paths can point
 to a workbook in a separate shared folder. The CLI opens that file with the
-operator's filesystem permissions and reads its worksheets. A runner that takes
+operator's filesystem permissions and reads its worksheets. For Izzy’s local
+scenario runner, the operator selects the TOML configuration that names the
+workbook. The loader receives the path prepared by that caller. A runner that takes
 input from another user or service must determine which files that user is
 allowed to read before passing a path to the loader.
 

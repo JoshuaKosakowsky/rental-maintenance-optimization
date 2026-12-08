@@ -8,17 +8,20 @@ dependency export checks passed. Reading Dora’s original base and outage
 workbooks through the CLI returned 42 jobs, 3 contractors, 77 quotes and zero
 jobs without quotes for each. Both SHA-256 hashes matched before and after.
 
-Izzy’s remaining review is the CLI path question below. Full-workbook solver
-and benchmark runs belong to #23 after the runner is connected to the loader.
+On December 7, the loader at `0e0f89c` failed 19 of 20 loader tests because
+it rejected files outside the current directory. Restoring the documented
+local path behavior passed all 20 loader tests and all 72 tests on the branch.
+Both original workbooks again passed the CLI check with unchanged SHA-256 hashes.
+Izzy can use the updated branch for the integrated runs under #23.
 
 ## Workbook path review for PR #38
 
 CodeQL traced the positional argument in the local validation command to the
 read-only workbook open. The operator chooses that file. Review of the CLI and
 workflow found no external request or workbook cell supplying the filename.
-The [input contract](data/workbook-inputs.md) documents this assumption for Izzy.
-An independent reviewer should confirm this interpretation before disposition
-of [alert 1](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/security/code-scanning/1).
+The [input contract](data/workbook-inputs.md) describes the supported paths.
+Izzy [confirmed the runner uses an operator-selected local TOML file](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/38#pullrequestreview-6216172275).
+This is the caller reviewed for [alert 1](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/security/code-scanning/1).
 
 The CLI tests cover a relative filename and an absolute filename outside the
 working directory and compare the workbook bytes before and after reading.

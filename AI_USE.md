@@ -32,7 +32,9 @@ checks and scope decisions still under review.
 
 For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
 CLI caller, added path-selection regression tests, and reran the CLI on both
-workbooks. Independent confirmation of the alert disposition is pending.
+workbooks. After Izzy confirmed how the local runner selects its configuration,
+Codex reproduced the working-directory regression, restored the documented
+path behavior, and reran the tests and both original workbooks.
 
 Codex also reconciled the loader branch with the merged optimizer and benchmark.
 

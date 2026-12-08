@@ -196,25 +196,19 @@ def _load_quotes(
 def load_workbook_data(path: str | Path) -> MaintenanceData:
     """Read the workbook selected by the caller and index its quoted job-contractor pairs."""
     path = Path(path)
-    base_dir = Path.cwd().resolve()
-    resolved_path = path.resolve()
+    if path.suffix.lower() != ".xlsx":
+        raise WorkbookDataError(f"{path}: expected an .xlsx workbook")
     try:
-        resolved_path.relative_to(base_dir)
-    except ValueError as error:
-        raise WorkbookDataError(f"{path}: path must be within {base_dir}") from error
-    if resolved_path.suffix.lower() != ".xlsx":
-        raise WorkbookDataError(f"{resolved_path}: expected an .xlsx workbook")
-    try:
-        with resolved_path.open("rb") as source:
+        with path.open("rb") as source:
             workbook = load_workbook(source, read_only=True, keep_links=False)
             with closing(workbook):
                 jobs = _load_jobs(workbook)
                 contractors = _load_contractors(workbook)
                 quotes = _load_quotes(workbook, jobs, contractors)
     except WorkbookDataError as error:
-        raise WorkbookDataError(f"{resolved_path}: {error}") from error
+        raise WorkbookDataError(f"{path}: {error}") from error
     except (BadZipFile, InvalidFileException, KeyError, OSError, ParseError, ValueError) as error:
-        raise WorkbookDataError(f"{resolved_path}: could not read workbook ({error})") from error
+        raise WorkbookDataError(f"{path}: could not read workbook ({error})") from error
     return MaintenanceData(
         jobs=MappingProxyType(jobs),
         contractors=MappingProxyType(contractors),
