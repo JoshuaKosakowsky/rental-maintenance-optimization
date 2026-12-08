@@ -38,6 +38,15 @@ path behavior, and reran the tests and both original workbooks.
 
 Codex also reconciled the loader branch with the merged optimizer and benchmark.
 
+## December 8 supplemental workbook verification
+
+Dora used ChatGPT/Codex to audit her Word section against versioned inputs,
+update the dataset issue, assemble the existing runner and loader for a fresh
+six-experiment candidate run, apply Josh's unchanged independent checker, and
+prepare an integration smoke-test handoff. Source versions, raw evidence and
+limitations are recorded in [the verification record](docs/workbook-verification-2026-12-08.md).
+This is AI-assisted contributor verification, not independent human approval.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.

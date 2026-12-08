@@ -1,5 +1,27 @@
 # Current handoff
 
+## December 8 — Supplemental workbook verification and Izzy handoff
+
+Branch: `codex/19-workbook-verification-evidence`. Refs #14, #16, #19, #23, #44.
+Issue #14 now records the 40-job scope. Dora's actual DOCX already matches the
+workbooks and scope, so no Office files were edited. The source combination
+uses #34 at `60c0047`, exact runner/test overrides from #44 at `b5536da`, and
+Josh's unchanged #36 checker at `7e8e5a7`.
+
+Windows/Python 3.12.14/Gurobi 13.0.3: 90 candidate tests plus one real-workbook
+CLI smoke test passed; Ruff lint/format passed. All six real-workbook outputs
+passed independent feasibility/cost checks; deliberate $1 objective errors were
+rejected. The two base methods completed identical job IDs. Source hashes,
+metadata, assignments, utilization and limitations are in the
+[verification record](docs/workbook-verification-2026-12-08.md).
+
+This evidence PR contains documentation and saved synthetic outputs only, not
+runner/checker implementation changes. The published metadata labels its two
+source overrides and normalizes only local file path labels. Do not describe it
+as final clean-main execution. #34 review/merge, #44 clean integration/rerun,
+Josh's final artifact check and report acceptance remain pending. Original
+course documents, license credentials and machine profiles stay outside Git.
+
 ## Repository foundation
 
 The public repository foundation was established for team implementation.

@@ -1,0 +1,7 @@
+scenario,status,has_solution,objective_usd,repair_cost_usd,overtime_cost_usd,deferral_cost_usd,cash_expenses_usd,total_jobs,completed_jobs,deferred_jobs,deferred_hours,required_hours,regular_capacity_hours,overtime_capacity_hours,total_capacity_hours,objective_bound_usd,optimality_gap,runtime_seconds
+greedy_base,GREEDY_FEASIBLE,True,10794.0,8761.0,0.0,2033.0,8761.0,40,29,11,40.0,165.0,140.0,60.0,200.0,,,
+base,OPTIMAL,True,10792.0,8759.0,0.0,2033.0,8759.0,40,29,11,40.0,165.0,140.0,60.0,200.0,10792.0,0.0,0.004999876022338867
+contractor_unavailable,OPTIMAL,True,11475.0,8400.0,450.0,2625.0,8850.0,40,25,15,50.0,165.0,100.0,40.0,140.0,11475.0,0.0,0.0
+additional_repairs,OPTIMAL,True,11334.0,9301.0,0.0,2033.0,9301.0,42,31,11,40.0,171.0,140.0,60.0,200.0,11334.0,0.0,0.0
+lower_penalties,OPTIMAL,True,10228.75,8260.0,0.0,1968.75,8260.0,40,25,15,50.0,165.0,140.0,60.0,200.0,10228.75,0.0,0.0009999275207519531
+higher_penalties,OPTIMAL,True,11163.0,9598.0,0.0,1565.0,9598.0,40,33,7,26.0,165.0,140.0,60.0,200.0,11162.5,4.4790826838663444e-05,0.003999948501586914
