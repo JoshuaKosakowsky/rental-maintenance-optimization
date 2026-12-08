@@ -3,8 +3,9 @@
 ## Foundation environment
 
 Python is pinned to 3.12.14 and uv to 0.12.19. `pyproject.toml` declares Gurobi
-13.0.3 and the approved development tools. `uv.lock` records exact dependency
-resolution; exported requirements include package hashes for pip users.
+13.0.3, openpyxl 3.1.5 for workbook inputs, and the development tools.
+`uv.lock` records exact dependency resolution. Exported requirements include
+package hashes for pip users.
 
 CI installs the pinned Python through uv's managed Python distribution on each
 platform. Gurobi 13.0.3 matches the locally verified version-13 license; an initial
@@ -42,6 +43,12 @@ states that the package includes a limited license for small models. The tiny
 environment test deliberately fits that license. The future eight-job model's
 actual size and successful runs still need to be verified. Do not assume an
 academic license file works on GitHub-hosted runners or publish one in the repo.
+
+Input validation can process workbooks beyond the bundled solver license's
+limits. Gurobi documents a limit of 2,000 variables and 2,000 constraints for
+linear models under the bundled license. A large solve needs a full-size
+license and measurements for the approved formulation and dataset.
+[Gurobi size limits](https://support.gurobi.com/hc/en-us/articles/360051597492-How-do-I-resolve-a-Model-too-large-for-size-limited-Gurobi-license-error)
 
 No license credentials are configured in CI. Solver failures must fail visibly;
 do not silently skip them. If project scope outgrows the available license, agree

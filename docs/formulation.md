@@ -2,7 +2,7 @@
 
 The property manager chooses which company completes each repair this week and which eligible repairs to defer. The base workload contains 40 repairs across 20 houses, with three contractor companies sharing the work. Each company manages its own crew. The planning decision is at the company and week level.
 
-This formulation uses the scope Dora documented for team review in [draft PR #39](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/39). The data definitions and the solver implementation used for this revision are pinned in [Dora’s data notes](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/5c65dcf2ca12f1726d069dbba4421fc3317b68bf/data/README.md) and [Izzy’s model](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/10e471572bfb3fe2aec0ea47fb56bb8dabb9bbcd/src/rental_maintenance/model.py).
+The formulation follows the [scope and modeling decisions](decisions.md) adopted in [PR #39](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/39). The table below maps those decisions to [Dora's workbook definitions on PR #34](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/60c0047b9964c00a412158d27ea3e6e1f226c3fd/data/README.md) and [Izzy's solver](../src/rental_maintenance/model.py).
 
 ## Sets and workbook inputs
 

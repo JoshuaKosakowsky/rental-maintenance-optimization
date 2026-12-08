@@ -1,7 +1,8 @@
 # Track A requirements and evidence
 
 The instructor's Fall 2026 guidelines control assignment obligations. The team
-proposal controls the chosen scope, proposed roles, and agreed planning dates.
+proposal records original scope, roles and dates; subsequent scope decisions
+are documented in [decisions.md](decisions.md).
 `source-notes.md` identifies the local source documents. Track B application/demo
 requirements are not this project's requirements.
 
@@ -13,8 +14,8 @@ requirements are not this project's requirements.
 | Python with Gurobi or an instructor-approved solver | Reusable package and reproducible environment | Izzy |
 | Correct implementation and independent verification | Small hand-check, independent feasibility/cost checks, solver status evidence | Josh with Izzy |
 | Justified data and parameter values | `data/README.md`, input tables, report data section | Dora |
-| At least two meaningful alternative scenarios | Contractor unavailable; two required repairs added; interpreted results | Izzy / team |
-| Appropriate benchmark and managerial insights | Greedy comparison for equivalent workloads, recommendations and limitations | Izzy / Anete |
+| At least two meaningful alternative scenarios | C unavailable; two urgent repairs added under normal availability; separate penalty sensitivity checks; interpreted results | Izzy / team |
+| Appropriate benchmark and managerial insights | Greedy comparison under identical input rules; disclose completed/deferred workload and separate cash from modeled cost | Izzy / Anete |
 | Approximately 10–12 double-spaced pages, readable font | Integrated analytical report; references/appendices excluded from main count | Anete / all |
 | At most 10 additional pages of exhibits/appendices | Final page-count review | Anete |
 | Reproducible code, data and short README | Clean-checkout reproduction and submitted source files | Izzy / all |
