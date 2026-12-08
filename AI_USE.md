@@ -18,9 +18,9 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 
 | Member | AI tools | Major AI assistance | Verification and validation |
 | --- | --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora | To be supplied by Dora |
-| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented as completed. |
-| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Full dataset execution and independent verification remain pending. |
+| Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
+| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented by Josh. |
+| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
 
 ## Workbook input code
