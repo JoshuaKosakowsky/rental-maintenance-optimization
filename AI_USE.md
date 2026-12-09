@@ -8,6 +8,13 @@ The foundation does not contain an AI-invented project dataset, completed rental
 
 Verification evidence for the setup is recorded in `docs/repository-setup.md` and the associated GitHub Actions runs. Environment tests are distinct from independent model verification.
 
+## Dora's draft input intake
+
+Joshua used Codex to organize Dora's supplied workbooks and draft section,
+check their consistency, and document the proposed scope and file provenance.
+The Office files are byte-for-byte copies. Dora's AI-use statement for her
+dataset and writing is included in her [draft section](reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx).
+
 ## Automated reviewer disclosure
 
 JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed as such and are not counted as a second human's review or another teammate's work.
@@ -37,6 +44,14 @@ Codex reproduced the working-directory regression, restored the documented
 path behavior, and reran the tests and both original workbooks.
 
 Codex also reconciled the loader branch with the merged optimizer and benchmark.
+
+## PR #34 documentation reconciliation
+
+Dora used ChatGPT/Codex to reconcile the input-intake branch with current main
+and the reviewed scope documentation in PR #39, document Priority and scenario
+selection, and preserve the supplied workbook and report bytes. Verification
+commands and outcomes are recorded in handoff.md. No final report rewriting,
+model changes or final integrated numerical claims are part of this update.
 
 ## Final AI-use statement
 

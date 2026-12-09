@@ -1,5 +1,45 @@
 # Current handoff
 
+## December 8 — PR #34 dataset documentation reconciliation
+
+Branch: `codex/14-dora-draft-inputs`. Refs #14, #15, #16.
+PR #39 merged first at `cd06c17` on December 8. Its squash tree matches the
+reviewed scope head `545ff9c`. The branch was refreshed against the actual
+main commit, retaining the reconciled data docs and all original Office bytes.
+
+Merged the current #39 scope branch (including main's loader/model/benchmark)
+into the input-intake branch and resolved README, data README and handoff
+conflicts. Preserved existing scope, loader security/verification notes and
+implementation handoffs. Added Priority semantics, explicit base/addition
+selection, pooled capacity, cost units, synthetic-value rationale, and the
+relationship between the outage workbook and configured transformations.
+Updated file links, report notes and AI assistance disclosure. No solver,
+configuration, dependency, workbook or Word-draft changes relative to #39 plus
+the original #34 intake files.
+
+Checks on Windows, Python 3.12.14, uv 0.12.19, Gurobi 13.0.3:
+
+- Locked dependency synchronization passed with workspace-local cache and an
+  explicit pinned Python path. The initial managed-Python link creation failed
+  under sandbox permissions; selecting the downloaded interpreter resolved setup.
+- `ruff check .` and `ruff format --check .` passed (44 files formatted).
+- Initial `pytest` had 44 passes and 28 temporary-directory setup errors under
+  the sandbox temp path. Rerunning with a writable workspace `--basetemp` passed
+  all 72 tests; no test or application changes were needed.
+- `scripts/check_requirements.py`: both hashed exports match uv.lock.
+- `scripts/check_repository.py`: passed for 66 files.
+- Both workbook validation CLI runs: 42 jobs, 3 companies, 77 quotes, zero
+  jobs without quotes. Input selection remains the runner's responsibility.
+- All three Office files match their original #34 bytes at `2b8991ed` by SHA-256.
+- Workbook relationship, priorities, workload selection and capacity-isolation
+  assertions passed. Staged whitespace checks passed; no unresolved files remain.
+
+Dependency #39 is merged. PR #34 can leave its dependency-only draft hold
+and receive fresh CI and eligible independent review. Do not bypass other
+author holds or branch protections. This contributor
+must not approve their own changes. Full integrated numerical runs and report
+acceptance remain tracked under #44, #23, #19 and #24.
+
 ## Repository foundation
 
 The public repository foundation was established for team implementation.

@@ -9,12 +9,12 @@ are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
 are reported separately from deferral penalties. Data are synthetic; exact
 appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status: scope documentation update.** Dora reports that synthetic
-inputs and a draft problem/data section have been prepared outside Git. This
-change does not upload them or establish implementation or final verification
-of the model, benchmark, results, or report. CI currently
-checks the development environment and repository safety, including a tiny
-Gurobi installation check. It does not establish that the project is complete.
+**Current status:** Dora's synthetic workbooks and draft problem/data section
+are included for team review; see the [data documentation](data/README.md).
+The optimization model, greedy benchmark and XLSX loader are implemented through
+PRs #40, #41 and #38. Final runner integration, full numerical experiments and
+independent solution verification remain tracked under #44, #23 and #19.
+Passing CI does not establish completion of the analysis or report.
 
 ## Start here
 
