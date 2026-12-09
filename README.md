@@ -9,11 +9,18 @@ are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
 are reported separately from deferral penalties. Data are synthetic; exact
 appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status:** Dora's synthetic workbooks and draft problem/data section
-are included for team review; see the [data documentation](data/README.md).
-The optimization model, greedy benchmark and XLSX loader are implemented through
-PRs #40, #41 and #38. Final runner integration, full numerical experiments and
-independent solution verification remain tracked under #44, #23 and #19.
+**Current status:** The optimization model, fixed-order greedy benchmark,
+and XLSX workbook loader have been implemented through PRs #40, #41, and #38.
+The finalized synthetic workbooks and draft problem/data section were merged
+through PR #34; see the [data documentation](data/README.md).
+
+The integrated numerical experiment runner has completed all six experiments
+using the finalized inputs. All 91 automated tests passed, including the
+real XLSX-to-runner integration smoke test. Final results and supporting
+artifacts have been published under #23 for independent verification.
+Final review and merge of #44, independent solution verification under #19,
+and report completion under #24 remain pending.
+
 Passing CI does not establish completion of the analysis or report.
 
 ## Start here
@@ -36,9 +43,13 @@ time; the instructor's documents do not specify one.
 rental-maintenance-optimization/
 ├── .github/                Issue/PR templates, reviewers, dependencies, CI/release
 ├── src/rental_maintenance/  Importable reusable analysis code
-│   └── common/             Small helpers shared by actual callers
+│   ├── common/             Small helpers shared by actual callers
+│   ├── data.py             XLSX workbook loading and input validation
+│   ├── model.py            Gurobi optimization model
+│   ├── baseline.py         Fixed-order greedy benchmark
+│   └── run.py              Numerical experiment runner and output generation
 ├── data/
-│   ├── base/               Dora's agreed synthetic base tables
+│   ├── base/               Synthetic base workbook
 │   └── scenarios/          Explicit scenario and sensitivity input changes
 ├── configs/                Nonsecret run/scenario settings
 ├── tests/
@@ -113,20 +124,155 @@ python3.12 -m venv .venv
 `requirements.txt` contains runtime dependencies. `requirements-dev.txt` also
 includes tests, linting, and the build backend for the editable install above.
 Both are generated from `uv.lock`; do not edit them by hand. See
-[reproducibility](docs/reproducibility.md) for regeneration and the future analysis
-run contract. There is no project analysis command yet.
+[reproducibility](docs/reproducibility.md) for dependency regeneration and
+analysis reproducibility guidance.
 
 ## Validate workbook inputs
 
+From the repository root, validate the normal-availability workbook:
+
 ```bash
-uv run --locked python -m rental_maintenance.data "path/to/workbook.xlsx"
+uv run --locked python -m rental_maintenance.data data/base/rental_maintenance_data_40_jobs.xlsx
 ```
 
-Pass the base or scenario workbook you want to check. The command reports job,
-contractor, and quote counts, plus jobs without quotes. A malformed input reports
-the workbook and, for table errors, the worksheet, row, and field. The
-[workbook input contract](data/workbook-inputs.md) lists required headers, units,
-and how the loader handles new rows and optional fields.
+Validate the separate contractor-unavailability workbook:
+
+```bash
+uv run --locked python -m rental_maintenance.data data/scenarios/rental_maintenance_contractor_C_unavailable.xlsx
+```
+
+The command reports job, contractor, and quote counts, plus jobs without quotes.
+A malformed input reports the workbook and, for table errors, the worksheet,
+row, and field.
+
+Both supplied workbooks contain 42 repair records, three contractor companies,
+and 77 eligible assignment quotes. Only 40 repairs belong to the base workload;
+the remaining two repairs are reserved for the additional urgent repair scenario.
+
+The [workbook input contract](data/workbook-inputs.md) lists required headers,
+units, and how the loader handles new rows and optional fields.
+
+See the [data documentation](data/README.md) for synthetic data provenance,
+repair priorities, capacity assumptions, eligibility, and scenario definitions.
+
+## Run numerical experiments
+
+After installing the locked dependencies, execute the numerical experiments using the supplied synthetic workbook
+and scenario configuration:
+
+```bash
+uv run --locked python -m rental_maintenance.run --config configs/scenarios.toml --output outputs/final_experiment_01
+```
+
+The configuration uses the normal-availability workbook at
+`data/base/rental_maintenance_data_40_jobs.xlsx`.
+
+A working Gurobi license is required to execute the optimization scenarios.
+Do not publish license files, credentials, or machine-specific license settings.
+
+### Experiments
+
+The runner executes six numerical experiments:
+
+| Experiment | Description |
+| --- | --- |
+| Greedy base | Fixed-order greedy assignment of the 40 base repairs. |
+| Optimized base | Gurobi optimization of the same 40 repairs. |
+| Contractor C unavailable | Base workload with C's regular and overtime capacities set to zero. |
+| Additional urgent repairs | Expanded workload of 42 repairs under normal contractor availability. |
+| Lower deferral penalties | Base workload with optional deferral penalties reduced by 25%. |
+| Higher deferral penalties | Base workload with optional deferral penalties increased by 25%. |
+
+All experiments use the same underlying workbook. Scenario transformations
+are applied through the configuration without modifying the original files.
+
+The additional urgent repairs are J41 and J42. They are excluded from the
+base, contractor-unavailability, and penalty sensitivity experiments.
+
+The separate contractor-unavailability workbook documents the equivalent
+capacity change but is not required for the configured experiment run.
+
+### Generated outputs
+
+The runner produces four files in the specified output directory:
+
+| File | Contents |
+| --- | --- |
+| `summary.csv` | Scenario statuses, objective values, repair costs, overtime expenses, deferral penalties, and workload summaries. |
+| `assignments.csv` | Repair-level contractor assignments and deferral outcomes. |
+| `contractor_utilization.csv` | Contractor assigned hours, regular hours used, and overtime usage. |
+| `run_metadata.json` | Experiment settings, solver information, input checksums, Git provenance, and detailed results. |
+
+Generated outputs are ignored by Git. Retain the output files together with
+the producing commit and execution command for reproducibility and independent
+verification.
+
+Record the workbook and configuration checksums when comparing results
+from different runs.
+
+### Interpret numerical results
+
+The modeled objective consists of:
+
+- Repair payments.
+- Overtime surcharges.
+- Assumed deferral penalties.
+
+Cash expense includes repair payments and overtime surcharges but excludes
+deferral penalties. A reduction in modeled cost does not necessarily represent
+an equivalent reduction in cash expense.
+
+Compare completed and deferred repair IDs when evaluating the greedy and
+optimized base cases. Changes in the number or identity of completed repairs
+can affect the interpretation of cost differences.
+
+The greedy benchmark provides a comparison solution, not a guarantee of
+global optimality. A greedy assignment failure does not establish that the
+optimization model is infeasible.
+
+Optimization results must be interpreted using the reported solver status,
+objective bound, and optimality gap. The configured relative optimality
+gap tolerance is 0.01%.
+
+## Verification and reproducibility
+
+The final integrated numerical experiments were executed on December 8, 2026
+(Mountain Time) from clean commit
+`d1931b1605aa58a094bba8779c21f2d6134b82f8`.
+
+The execution used Python 3.12.14, Gurobi 13.0.3, solver seed 0,
+one solver thread, and a relative MIP gap tolerance of 0.01%.
+
+Verification at the producing commit included:
+
+- All 91 automated tests passed.
+- The real XLSX-to-runner integration smoke test passed.
+- Ruff linting and formatting checks passed.
+- Repository validation passed for 67 files.
+- All six objective values matched the preliminary execution.
+- Repair assignments and contractor utilization CSV files were unchanged
+  relative to the preliminary execution.
+- Workbook and configuration SHA-256 checksums matched.
+
+The greedy benchmark returned `GREEDY_FEASIBLE`. All five optimization
+scenarios returned `OPTIMAL` within the configured tolerance. Four had
+zero reported optimality gaps; the higher-penalty scenario had a reported
+gap of approximately 0.00448%.
+
+Use the installation and verification commands above to repeat the automated
+checks. Use the numerical experiment command to reproduce the analysis.
+
+Final numerical artifacts are available in
+[issue #23](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23).
+Machine-specific input and configuration paths were normalized in the
+publication metadata; numerical results and provenance hashes were preserved.
+
+Automated tests and successful solver execution are distinct from independent
+solution verification. Independent checks of assignments, deferrals, labor
+hours, overtime, and objective calculations are tracked under issue #19.
+
+See [reproducibility](docs/reproducibility.md) and [handoff](handoff.md)
+for additional implementation and verification evidence.
 
 ## Team and review
 
@@ -148,6 +294,9 @@ JoshuaKosakowsky belong to Joshua: this is disclosed automated review, not anoth
 human's review or another teammate's contribution. See [reviewer policy](docs/ai-reviewer.md)
 and [setup status](docs/reviewer-setup.md). Cloning this repository does not install
 or start that reviewer.
+
+AI-assisted contributions and their verification are documented in
+[AI_USE.md](AI_USE.md).
 
 ## Deliverables and license
 
