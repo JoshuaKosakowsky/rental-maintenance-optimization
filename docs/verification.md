@@ -97,8 +97,8 @@ the integrated project run.
 
 ## Five cases against the merged solver and benchmark
 
-On December 6, Codex ran both methods from main at `c47c308` with the
-formulation from #35 at `1727f14` and Gurobi 13.0.3. Each run produced a
+On December 8, Codex reran both methods from main at `cd06c17` with the
+formulation from #35 at `94955c1` and Gurobi 13.0.3. Each run produced a
 fresh JSON result. The independent CLI read that result alongside a separate
 scenario input file. All ten checks passed.
 
