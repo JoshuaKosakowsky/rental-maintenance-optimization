@@ -1,0 +1,30 @@
+[
+  {
+    "case": "Original fixture",
+    "status": "OPTIMAL",
+    "has_solution": true,
+    "assignments": [["J1", "B"], ["J2", "A"], ["J3", "B"]],
+    "reported_cost": 155
+  },
+  {
+    "case": "Tied quote",
+    "status": "OPTIMAL",
+    "has_solution": true,
+    "assignments": [["J1", "B"], ["J2", "A"], ["J3", "A"]],
+    "reported_cost": 165
+  },
+  {
+    "case": "Tied quote",
+    "status": "OPTIMAL",
+    "has_solution": true,
+    "assignments": [["J1", "B"], ["J2", "A"], ["J3", "B"]],
+    "reported_cost": 165
+  },
+  {
+    "case": "Reduced A capacity",
+    "status": "INFEASIBLE",
+    "has_solution": false,
+    "assignments": [],
+    "reported_cost": null
+  }
+]

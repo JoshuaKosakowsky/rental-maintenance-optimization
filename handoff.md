@@ -6,6 +6,28 @@ The public repository foundation was established for team implementation.
 Start at the [README](README.md) and
 [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Independent solution checker
+
+PR #36 includes the refreshed #35 branch at `94955c1`. All ten fresh outputs
+from the optimizer and benchmark on main at `cd06c17` passed the checker. All 120 tests passed on Windows, along with the three-case
+hand enumeration, Ruff lint and format checks, repository validation and both locked exports.
+The [five-case results and rerun command](docs/verification.md#five-cases-against-the-merged-solver-and-benchmark)
+are ready for team review. Josh will verify Izzy’s integrated workbook outputs after she posts them on #23.
+
+- The #19 checker builds on the #17 formulation and validates required jobs,
+  eligible quotes, capacity, status, and cost for the baseline. The
+  [verification instructions](docs/verification.md) document the runnable fixture
+  and sample result format.
+- On Windows, `uv run --locked python scripts/check_solution_example.py`
+  verified 4/4 result records. The enumeration of hand cases passed 3/3.
+  `uv run --locked pytest` passed 24 tests, including the environment checks.
+  Ruff lint and format checks, the repository check, and the dependency
+  export checks also passed.
+- The expanded [project result checker](docs/verification.md#check-a-project-result)
+  accepts Izzy's solver and greedy result formats. Both methods were exercised
+  on five small cases, including the two worked examples from #17. Use the
+  documented CLI with independent inputs when full-workbook outputs are available.
+
 ## Formulation and hand check
 
 On December 8 the formulation branch incorporated main at `cd06c17`, including

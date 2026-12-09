@@ -1,0 +1,32 @@
+{
+  "status": "GREEDY_FEASIBLE",
+  "has_solution": true,
+  "objective": 72,
+  "calculated_objective": 72,
+  "repair_cost": 60,
+  "overtime_cost": 0,
+  "deferral_cost": 12,
+  "cash_expenses": 60,
+  "assignments": [
+    [
+      "M",
+      "A"
+    ]
+  ],
+  "deferred_jobs": [
+    "O"
+  ],
+  "unassigned_jobs": [],
+  "completed_jobs": 1,
+  "deferred_count": 1,
+  "deferred_hours": 1,
+  "assigned_hours": {
+    "A": 2.0
+  },
+  "regular_hours_used": {
+    "A": 2.0
+  },
+  "overtime_hours": {
+    "A": 0
+  }
+}

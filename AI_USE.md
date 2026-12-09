@@ -51,6 +51,17 @@ records the outcomes for the three baseline cases.
 
 Codex reconciled the disclosure with the December 8 scope update from #39.
 
+## Independent solution checker
+
+Joshua used Codex to implement the baseline assignment checker for #19
+and to add sample results and regression tests. The sample results matched
+the independently enumerated hand example, and tests detected deliberately
+invalid assignments, costs, and status claims. Codex later extended the checker
+to audit native solver and greedy records, including separate cash and penalties.
+
+Codex ran the merged optimizer and greedy benchmark on all five hand cases and
+added a regression test that feeds each fresh result to the independent checker.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
