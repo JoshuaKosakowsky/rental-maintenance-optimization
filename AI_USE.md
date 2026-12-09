@@ -8,6 +8,13 @@ The foundation does not contain an AI-invented project dataset, completed rental
 
 Verification evidence for the setup is recorded in `docs/repository-setup.md` and the associated GitHub Actions runs. Environment tests are distinct from independent model verification.
 
+## Dora's draft input intake
+
+Joshua used Codex to organize Dora's supplied workbooks and draft section,
+check their consistency, and document the proposed scope and file provenance.
+The Office files are byte-for-byte copies. Dora's AI-use statement for her
+dataset and writing is included in her [draft section](reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx).
+
 ## Automated reviewer disclosure
 
 JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed as such and are not counted as a second human's review or another teammate's work.
@@ -20,7 +27,7 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 | --- | --- | --- | --- |
 | Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
 | Josh | OpenAI Codex | Repository setup, formulation, hand checks, and drafting the model and verification sections. | Compared solver and benchmark outputs with hand calculations and independently checked assignments, hours, and costs. |
-| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
+| Izzy | ChatGPT (GPT-6.2) | Assisted with development of the Python/Gurobi optimization model (#21), fixed-order greedy benchmark (#22), workbook integration and numerical experiment runner (#23), automated tests, reproducibility metadata, debugging, code review, documentation conflict resolution, numerical interpretation, and report editing. | Reviewed generated code against the mathematical formulation and project requirements. Compared small examples with manually calculated expected results, independently tested workbook loading and data integrity, and inspected dataset files for privacy concerns. Executed all six final numerical experiments from clean integrated commit d1931b1. All 91 automated tests passed, including the real XLSX-to-runner integration smoke test. Ruff linting, formatting, and repository validation passed. Final objective values, repair assignments, contractor utilization, and input checksums matched the preliminary execution. Preliminary numerical results were also reproduced by team members. Final artifacts were published under #23 for independent verification under #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
 
 ## Workbook input code
@@ -38,6 +45,14 @@ path behavior, and reran the tests and both original workbooks.
 
 Codex also reconciled the loader branch with the merged optimizer and benchmark.
 
+## PR #34 documentation reconciliation
+
+Dora used ChatGPT/Codex to reconcile the input-intake branch with current main
+and the reviewed scope documentation in PR #39, document Priority and scenario
+selection, and preserve the supplied workbook and report bytes. Verification
+commands and outcomes are recorded in handoff.md. No final report rewriting,
+model changes or final integrated numerical claims are part of this update.
+
 ## Model and verification report draft
 
 Josh used OpenAI Codex to draft the mathematical model and verification
@@ -49,9 +64,8 @@ independent checker to recompute feasibility and costs from the inputs.
 The [baseline comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
 and [expanded checker evidence](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7363931384)
 support the report tables. Automated PR reviews acting for Josh were AI-assisted.
-The integrated workbook results still require independent verification.
 
-Codex updated the report table from the ten independently checked outputs on PR #36 at `7e8e5a7`. Codex refreshed the report against the scope adopted in #39. Josh will check Izzy’s integrated workbook run after she posts it on #23.
+Codex checked the ten small-case outputs and audited the four published files from Izzy’s integrated run. It compared the workbook and configuration hashes, applied the independent checker to each scenario, and reconciled all three CSV tables with the raw results. [Final verification record](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
 
 ## Final AI-use statement
 

@@ -1,5 +1,6 @@
 """Configure and run rental maintenance optimization scenarios."""
 
+import argparse
 import csv
 import hashlib
 import json
@@ -12,7 +13,8 @@ from pathlib import Path
 
 import gurobipy as gp
 
-from rental_maintenance.model import ModelInputs, solve_model
+from rental_maintenance.baseline import solve_greedy
+from rental_maintenance.model import ModelInputs, solve_model, validate_inputs
 
 # Scenario names
 SCENARIOS = (
@@ -22,6 +24,83 @@ SCENARIOS = (
     "lower_penalties",
     "higher_penalties",
 )
+
+
+def convert_workbook_data(data):
+    """Convert validated workbook records into model parameters."""
+
+    # 1. Initialize job parameters
+    hours = {}
+    can_defer = {}
+    deferral_penalty = {}
+    priorities = {}
+    base_jobs = set()
+
+    # 2. Read and validate job parameters
+    for j, job in data.jobs.items():
+        if type(job.priority) is not int or job.priority not in (1, 2, 3):
+            raise ValueError(f"Invalid or missing priority for job {j}.")
+
+        if not isinstance(job.can_defer, bool):
+            raise ValueError(f"Missing deferral eligibility for job {j}.")
+
+        if job.deferral_penalty is None:
+            raise ValueError(f"Missing deferral penalty for job {j}.")
+
+        if not isinstance(job.base_job, bool):
+            raise ValueError(f"Missing base job flag for job {j}.")
+
+        if job.priority == 1 and job.can_defer:
+            raise ValueError(f"Priority 1 job {j} must be mandatory.")
+
+        hours[j] = job.hours
+        can_defer[j] = job.can_defer
+        deferral_penalty[j] = job.deferral_penalty
+        priorities[j] = job.priority
+
+        if job.base_job:
+            base_jobs.add(j)
+
+    # 3. Initialize contractor parameters
+    regular_hours = {}
+    max_overtime = {}
+    overtime_surcharge = {}
+
+    # 4. Read and validate contractor parameters
+    for c, contractor in data.contractors.items():
+        if contractor.max_overtime is None:
+            raise ValueError(f"Missing overtime limit for contractor {c}.")
+
+        if contractor.overtime_surcharge is None:
+            raise ValueError(f"Missing overtime surcharge for contractor {c}.")
+
+        regular_hours[c] = contractor.regular_hours
+        max_overtime[c] = contractor.max_overtime
+        overtime_surcharge[c] = contractor.overtime_surcharge
+
+    # 5. Convert eligible quotes into indexed parameters
+    quotes = {
+        (j, c): cost for j, options in data.quotes_by_job.items() for c, cost in options.items()
+    }
+
+    # 6. Create model inputs
+    inputs = ModelInputs(
+        hours=hours,
+        quotes=quotes,
+        regular_hours=regular_hours,
+        max_overtime=max_overtime,
+        overtime_surcharge=overtime_surcharge,
+        can_defer=can_defer,
+        deferral_penalty=deferral_penalty,
+    )
+
+    # 7. Validate the converted parameters
+    validate_inputs(inputs)
+
+    if not base_jobs:
+        raise ValueError("No base repair jobs were selected.")
+
+    return inputs, base_jobs, priorities
 
 
 def prepare_scenario(
@@ -198,6 +277,77 @@ def run_all_scenarios(
     return results
 
 
+def run_greedy_benchmark(
+    inputs: ModelInputs,
+    base_jobs: set[str],
+    priorities: dict[str, int],
+    scenario_config: dict | None = None,
+):
+    """Run the greedy benchmark using the normal base inputs."""
+
+    # 1. Prepare the same inputs as the optimized base case
+    scenario_inputs = prepare_scenario(
+        inputs,
+        base_jobs,
+        "base",
+        scenario_config,
+    )
+
+    # 2. Select priorities for the base workload
+    scenario_priorities = {j: priorities[j] for j in scenario_inputs.hours}
+
+    # 3. Execute the greedy benchmark
+    results = solve_greedy(
+        scenario_inputs,
+        scenario_priorities,
+    )
+
+    # 4. Record scenario information
+    results["scenario"] = "greedy_base"
+    results["job_ids"] = list(scenario_inputs.hours)
+    results["total_jobs"] = len(scenario_inputs.hours)
+
+    results["total_required_hours"] = sum(scenario_inputs.hours.values())
+
+    results["regular_capacity"] = sum(scenario_inputs.regular_hours.values())
+
+    results["overtime_capacity"] = sum(scenario_inputs.max_overtime.values())
+
+    results["total_capacity"] = results["regular_capacity"] + results["overtime_capacity"]
+
+    return results
+
+
+def run_all_experiments(
+    inputs: ModelInputs,
+    base_jobs: set[str],
+    priorities: dict[str, int],
+    configuration: dict,
+):
+    """Run the greedy benchmark and all optimization scenarios."""
+
+    # 1. Run the greedy base benchmark
+    results = {
+        "greedy_base": run_greedy_benchmark(
+            inputs,
+            base_jobs,
+            priorities,
+            configuration["scenarios"]["base"],
+        )
+    }
+
+    # 2. Run all five optimization scenarios
+    results.update(
+        run_all_scenarios(
+            inputs,
+            base_jobs,
+            configuration=configuration,
+        )
+    )
+
+    return results
+
+
 def load_configuration(path: str | Path):
     """Load the scenario configuration file."""
 
@@ -350,7 +500,7 @@ def save_results(
     # Process each scenario
     for scenario, result in results.items():
         # Solver information
-        solver = result["solver_information"]
+        solver = result.get("solver_information", {})
 
         # Scenario summary
         summary_rows.append(
@@ -371,9 +521,9 @@ def save_results(
                 "regular_capacity_hours": result["regular_capacity"],
                 "overtime_capacity_hours": result["overtime_capacity"],
                 "total_capacity_hours": result["total_capacity"],
-                "objective_bound_usd": solver["objective_bound"],
-                "optimality_gap": solver["optimality_gap"],
-                "runtime_seconds": solver["runtime_seconds"],
+                "objective_bound_usd": solver.get("objective_bound"),
+                "optimality_gap": solver.get("optimality_gap"),
+                "runtime_seconds": solver.get("runtime_seconds"),
             }
         )
 
@@ -483,3 +633,103 @@ def save_results(
             indent=4,
             allow_nan=False,
         )
+
+
+def main():
+    """Run all rental maintenance numerical experiments."""
+
+    # 1. Read command-line arguments
+    parser = argparse.ArgumentParser(description="Run rental maintenance numerical experiments.")
+
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/scenarios.toml"),
+        help="Scenario configuration file.",
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("outputs"),
+        help="Directory for numerical results.",
+    )
+
+    args = parser.parse_args()
+
+    # 2. Load the scenario configuration
+    project_root = get_project_root()
+
+    configuration_path = project_root / args.config
+
+    configuration = load_configuration(configuration_path)
+
+    # 3. Identify the common workbook
+    workbook_paths = {
+        (project_root / configuration["scenarios"][scenario]["workbook"]).resolve()
+        for scenario in SCENARIOS
+    }
+
+    if len(workbook_paths) != 1:
+        raise ValueError("All scenarios must use the same source workbook.")
+
+    input_path = workbook_paths.pop()
+
+    if not input_path.is_file():
+        raise FileNotFoundError(f"Workbook not found: {input_path}")
+
+    # 4. Load and convert workbook data
+    from rental_maintenance.data import load_workbook_data
+
+    data = load_workbook_data(input_path)
+
+    inputs, base_jobs, priorities = convert_workbook_data(data)
+
+    # 5. Record reproducibility information
+    metadata = get_run_metadata(
+        "all_experiments",
+        input_path,
+        configuration,
+    )
+
+    metadata["configuration_file"] = str(configuration_path)
+    metadata["configuration_sha256"] = calculate_checksum(configuration_path)
+
+    # 6. Run numerical experiments
+    results = run_all_experiments(
+        inputs,
+        base_jobs,
+        priorities,
+        configuration,
+    )
+
+    # 7. Save numerical results
+    output_directory = project_root / args.output
+
+    save_results(
+        results,
+        metadata,
+        output_directory,
+    )
+
+    # 8. Display experiment results
+    print("\nRental Maintenance Numerical Experiments")
+    print("-" * 60)
+
+    for scenario, result in results.items():
+        status = result["status"]
+        objective = result["objective"]
+
+        if result["has_solution"]:
+            print(f"{scenario:25s} | {status:16s} | ${objective:,.2f}")
+        else:
+            print(f"{scenario:25s} | {status:16s} | No solution")
+
+    print("-" * 60)
+    print(f"Results saved to: {output_directory}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

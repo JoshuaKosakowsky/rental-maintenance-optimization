@@ -53,9 +53,11 @@ In each greedy dead end, J2 and J3 remained unassigned and the benchmark returne
 
 The checker also rejected deliberately damaged records with omitted mandatory repairs, excess overtime, or incorrect costs. For larger runs, it can verify assignments and recompute costs from the inputs. Assessing optimality also requires the solver’s termination status and objective bound. [Checker tests](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/7e8e5a7096302927f386b677c2c84eab49cec9d4/tests/test_project_verification.py)
 
-### Pending full-workbook comparison
+### Verification of the final workbook results
 
-Dora reproduced the six candidate workbook runs using a combination of source revisions. The final comparison is pending. Once Izzy posts the integrated runner revision, inputs and raw outputs on #23, Josh will check the assignments, deferrals, company hours, cash expenses and objectives on #19. Anete can then incorporate those figures alongside Izzy’s numerical results. [Candidate evidence](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/45) · [Integrated runs (#23)](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23) · [Independent verification (#19)](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19)
+The independent checker verified all six results from Izzy’s integrated run at `d1931b1` against scenario inputs reconstructed from the workbook. The workbook and configuration hashes matched the producing commit. Across the six runs, all 242 assignment or deferral records and all 18 company utilization records agreed with the published results. The six summary rows reconciled to the repair payments, overtime premiums, and deferral penalties. [Published run and tables](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23#issuecomment-7536157224) · [Independent verification and six-scenario comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+
+The greedy and optimized base plans completed the same 29 of 40 repairs with zero overtime and the same \$2,033 deferral penalty. The optimizer reduced cash expense from \$8,761 to \$8,759, lowering the objective from \$10,794 to \$10,792. With Contractor C unavailable, the plan completed 25 repairs and used 15 overtime hours. Gurobi reported optimal solutions within the configured 0.01% relative gap tolerance for all five optimization runs. Four had a zero reported gap. In the higher-penalty run the feasible objective was \$11,163 and the solver bound was \$11,162.50, a relative gap of about 0.00448%.
 
 ---
 
