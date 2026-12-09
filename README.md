@@ -2,17 +2,19 @@
 
 MSBC 5680, Fall 2026 · Track A Optimization Analysis · Dora, Josh, Izzy, and Anete
 
-This project will assign rental-property repairs to qualified contractors at the
-lowest total cost while respecting available hours. The agreed starting scope is
-eight repairs across six houses, three contractors, and one week. The data will
-be synthetic and justified. Exact appointments and travel routing are outside
-the proposal's scope.
+A property manager coordinates 40 maintenance jobs across 20 rental houses in
+one week using three qualified contractor companies. The model minimizes repair
+payments, overtime surcharges, and assumed deferral penalties. Urgent repairs
+are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
+are reported separately from deferral penalties. Data are synthetic; exact
+appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status: repository foundation only.** The dataset, mathematical
-formulation, project optimizer, greedy benchmark, numerical results, and final
-report are team tasks; they are not implemented or verified yet. CI currently
-checks the development environment and repository safety, including a tiny
-Gurobi installation check. It does not establish that the project is complete.
+**Current status:** Dora's synthetic workbooks and draft problem/data section
+are included for team review; see the [data documentation](data/README.md).
+The optimization model, greedy benchmark and XLSX loader are implemented through
+PRs #40, #41 and #38. Final runner integration, full numerical experiments and
+independent solution verification remain tracked under #44, #23 and #19.
+Passing CI does not establish completion of the analysis or report.
 
 ## Start here
 
@@ -37,7 +39,7 @@ rental-maintenance-optimization/
 │   └── common/             Small helpers shared by actual callers
 ├── data/
 │   ├── base/               Dora's agreed synthetic base tables
-│   └── scenarios/          Explicit input changes for the two alternatives
+│   └── scenarios/          Explicit scenario and sensitivity input changes
 ├── configs/                Nonsecret run/scenario settings
 ├── tests/
 │   └── fixtures/           Small independently checked verification instances
@@ -113,6 +115,18 @@ includes tests, linting, and the build backend for the editable install above.
 Both are generated from `uv.lock`; do not edit them by hand. See
 [reproducibility](docs/reproducibility.md) for regeneration and the future analysis
 run contract. There is no project analysis command yet.
+
+## Validate workbook inputs
+
+```bash
+uv run --locked python -m rental_maintenance.data "path/to/workbook.xlsx"
+```
+
+Pass the base or scenario workbook you want to check. The command reports job,
+contractor, and quote counts, plus jobs without quotes. A malformed input reports
+the workbook and, for table errors, the worksheet, row, and field. The
+[workbook input contract](data/workbook-inputs.md) lists required headers, units,
+and how the loader handles new rows and optional fields.
 
 ## Team and review
 

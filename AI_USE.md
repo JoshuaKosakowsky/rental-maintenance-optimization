@@ -8,6 +8,13 @@ The foundation does not contain an AI-invented project dataset, completed rental
 
 Verification evidence for the setup is recorded in `docs/repository-setup.md` and the associated GitHub Actions runs. Environment tests are distinct from independent model verification.
 
+## Dora's draft input intake
+
+Joshua used Codex to organize Dora's supplied workbooks and draft section,
+check their consistency, and document the proposed scope and file provenance.
+The Office files are byte-for-byte copies. Dora's AI-use statement for her
+dataset and writing is included in her [draft section](reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx).
+
 ## Automated reviewer disclosure
 
 JoshKozy is a fully AI reviewer operated for Joshua. Both JoshKozy and JoshuaKosakowsky belong to Joshua. Eligible automated reviews/merges are disclosed as such and are not counted as a second human's review or another teammate's work.
@@ -18,10 +25,33 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 
 | Member | AI tools | Major AI assistance | Verification and validation |
 | --- | --- | --- | --- |
-| Dora | To be supplied by Dora | To be supplied by Dora | To be supplied by Dora |
-| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented as completed. |
-| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Full dataset execution and independent verification remain pending. |
+| Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
+| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented by Josh. |
+| Izzy | ChatGPT (GPT-6.2) | Development of the Python/Gurobi optimization model (#21), configurable scenario runner, reproducibility functions, fixed-order greedy benchmark (#22), automated tests, debugging, code review assistance, and documentation. | Reviewed generated code against the mathematical formulation and project requirements. Compared small optimization and greedy benchmark examples with manually calculated expected results. All 52 combined automated tests passed locally, including 11 greedy benchmark tests. Ruff linting, formatting, and repository validation also passed. Subsequent numerical experiments and integration verification are tracked under #23 and #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
+
+## Workbook input code
+
+Joshua used OpenAI Codex to implement the XLSX loader, draft the input contract,
+and add data validation tests. Codex verified the loader against Dora's two
+workbooks and a generated large workbook. See [handoff.md](handoff.md) for the
+checks and scope decisions still under review.
+
+For the path review on PR #38, Codex read GitHub's CodeQL trace, examined the
+CLI caller, added path-selection regression tests, and reran the CLI on both
+workbooks. After Izzy confirmed how the local runner selects its configuration,
+Codex reproduced the working-directory regression, restored the documented
+path behavior, and reran the tests and both original workbooks.
+
+Codex also reconciled the loader branch with the merged optimizer and benchmark.
+
+## PR #34 documentation reconciliation
+
+Dora used ChatGPT/Codex to reconcile the input-intake branch with current main
+and the reviewed scope documentation in PR #39, document Priority and scenario
+selection, and preserve the supplied workbook and report bytes. Verification
+commands and outcomes are recorded in handoff.md. No final report rewriting,
+model changes or final integrated numerical claims are part of this update.
 
 ## Final AI-use statement
 
