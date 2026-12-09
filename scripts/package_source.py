@@ -49,9 +49,7 @@ def main() -> None:
         with output.open("xb") as destination:
             destination.write(archive.read_bytes())
     print(f"Created source snapshot: {output}")
-    print(
-        "Final report, generated analysis results, and recording still require submission review."
-    )
+    print("Review the final report and generated results when assembling the Canvas package.")
 
 
 if __name__ == "__main__":

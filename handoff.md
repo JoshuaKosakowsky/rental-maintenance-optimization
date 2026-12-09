@@ -374,3 +374,7 @@ PR #38 was merged into main at `dbd2687`.
 
 The implementation and final numerical execution are complete.
 Final review, independent verification, and report acceptance remain pending.
+
+## December 8 — Track A submission
+
+Use [the submission checklist](docs/submission-checklist.md) to assemble the paper, code, data, README and brief AI-use statement. The six final runs from merged PR #44 were independently checked in [#19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506). Use #30 for the final check from the files intended for submission.

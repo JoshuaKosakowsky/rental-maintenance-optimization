@@ -16,12 +16,10 @@ through PR #34; see the [data documentation](data/README.md).
 
 The integrated numerical experiment runner has completed all six experiments
 using the finalized inputs. All 91 automated tests passed, including the
-real XLSX-to-runner integration smoke test. Final results and supporting
-artifacts have been published under #23 for independent verification.
-Final review and merge of #44, independent solution verification under #19,
-and report completion under #24 remain pending.
-
-Passing CI does not establish completion of the analysis or report.
+real XLSX-to-runner integration smoke test. Final results are in [#23](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23).
+Josh independently verified the six runs from merged PR #44 and posted the
+[comparison in #19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506).
+Use these results for the numerical section in #24 and the integrated paper in #26.
 
 ## Start here
 
@@ -57,8 +55,7 @@ rental-maintenance-optimization/
 ├── docs/                   Requirements, formulation, verification, team guidance
 ├── reports/
 │   ├── sections/           Each member's polished writing
-│   ├── figures/            Selected figures with their producing run recorded
-│   └── presentation/       Recording outline and speaking assignments
+│   └── figures/            Figures for the report appendix
 ├── scripts/                Repository checks and source-package helpers
 ├── outputs/                Generated analysis results, ignored by Git
 ├── dist/                   Generated source archives, ignored by Git
@@ -278,14 +275,12 @@ for additional implementation and verification evidence.
 
 | Member | Responsibility |
 | --- | --- |
-| Dora | Problem, data and assumptions; recording coordination |
+| Dora | Problem, data and assumptions |
 | Josh | Formulation and independent verification; collaborate with Izzy |
 | Izzy | Python implementation, experiments, results, README |
 | Anete | Recommendations, limitations, report integration, submission assembly |
 
-Everyone supplies their own polished section, AI-use notes, and recording segment,
-and reviews the final package. Joshua will invite classmates separately. Human
-lead names are recorded in issues; unknown GitHub handles are not guessed.
+Everyone supplies their written section and AI-use notes and reviews the final package.
 
 **JoshKozy is a fully AI code reviewer operated for Joshua. It does not write
 code or modify project files.** It may review and merge eligible PRs through a
@@ -301,9 +296,8 @@ AI-assisted contributions and their verification are documented in
 ## Deliverables and license
 
 Track A requires a 10–12-page double-spaced analytical report, reproducible Python
-code and data, a short README, and a brief AI-use statement. The general
-instructions/rubric also require a recording; confirm Track A's format with the
-instructor. [The submission checklist](docs/submission-checklist.md) includes the
+code and data, a short README, and a brief AI-use statement. Put tables, graphs, and computer output in the appendix and refer to them from the report.
+[The submission checklist](docs/submission-checklist.md) includes the
 appendix limit and final review steps. Required files go to Canvas; a GitHub link
 only supplements them.
 

@@ -53,6 +53,8 @@ selection, and preserve the supplied workbook and report bytes. Verification
 commands and outcomes are recorded in handoff.md. No final report rewriting,
 model changes or final integrated numerical claims are part of this update.
 
+Codex helped Joshua reconcile the Track A team instructions with the syllabus and final-deliverables list.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
