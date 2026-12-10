@@ -53,6 +53,18 @@ selection, and preserve the supplied workbook and report bytes. Verification
 commands and outcomes are recorded in handoff.md. No final report rewriting,
 model changes or final integrated numerical claims are part of this update.
 
+## December 8 supplemental workbook verification
+
+Dora used ChatGPT/Codex to audit her Word section against versioned inputs,
+update the dataset issue, assemble the existing runner and loader for an earlier
+six-experiment candidate run, and apply Josh's unchanged independent checker.
+The [historical verification record](docs/workbook-verification-2026-12-08.md)
+preserves source versions, numerical artifacts and limitations. The proposed
+smoke-test handoff is superseded by the integration test merged through #44.
+Dora also used Codex to reconcile this evidence-only PR after #34/#44 merged,
+retain newer implementation disclosures and remove the obsolete test snippet.
+This is AI-assisted contributor verification, not independent human approval.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
