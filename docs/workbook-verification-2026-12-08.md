@@ -1,9 +1,13 @@
-# December 8 workbook and runner verification
+# December 8 candidate workbook verification archive
 
 Dora used ChatGPT/Codex to check her actual Word section, reconcile issue #14,
-run the current experiment candidate, and apply Josh's independent checker.
-This is supplemental evidence for #16, #19, #23 and #44, not final integrated
-acceptance, an independent human review or permission to bypass pending reviews.
+run the then-current experiment candidate, and apply Josh's independent checker.
+This record preserves earlier supplemental evidence for #16, #19, #23 and #44.
+It is not the final integrated run or an independent human review. PRs #34 and
+#44 have since merged. Josh separately checked Izzy's final published artifacts
+from producing commit `d1931b1`; see the
+[December 9 final verification record](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506).
+The candidate source hashes and artifacts below remain historical and unchanged.
 
 ## Written section consistency
 
@@ -33,8 +37,9 @@ is changed by this evidence PR.
 On Windows, Python 3.12.14 and Gurobi 13.0.3, the published TOML ran all six
 experiments through the real XLSX loader. The existing candidate suite passed
 90 tests; Ruff lint/format checks passed. A separate real-workbook CLI smoke
-test also passed. It is provided as a [handoff snippet](snippets/test_real_workbook_cli.py.txt),
-not installed as a test before its data and runner dependencies merge.
+test also passed at that time. The old handoff snippet is now removed because
+#44 merged the actual [integration test](../tests/test_integration.py). This
+historical 90-test count is not the final integrated suite's 91-test count.
 
 Independent inputs were rebuilt directly from workbook cells with openpyxl and
 explicit scenario definitions, without calling the runner's conversion or
@@ -98,11 +103,21 @@ Repeat for greedy_base, contractor_unavailable, additional_repairs,
 lower_penalties and higher_penalties JSON inputs. PATH/TO refers to the evidence
 files from this PR, kept outside the separate checker checkout.
 
-## Handoff and remaining acceptance
+## Superseded handoff and final verification
 
-Izzy should bring #44 onto reviewed main after #34, add the supplied smoke test,
-and regenerate all six artifacts from a clean integrated version. Josh should
-check those exact artifacts under #19. Anete can use this table provisionally
-and reconcile it against final outputs for #24. Keep #19, #23 and #24 open until
-those acceptance steps and eligible review are complete. This evidence does not
-rewrite or replace the team's active implementation branches.
+The original handoff asked Izzy to integrate reviewed data and a real workbook
+test, then run all experiments from a clean checkout. PR #34 merged the data;
+PR #44 merged the runner and real integration test after the clean run at
+`d1931b1605aa58a094bba8779c21f2d6134b82f8`. Its final artifacts were
+[published on #23](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23#issuecomment-7536157224).
+Josh subsequently reported that all six final outputs passed the independent
+checker, with 242 job outcomes, 18 utilization records and six summary rows
+reconciled. His [final verification record](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+is the reference for those final checked figures.
+
+Retain the candidate artifacts here for provenance and the independently
+reconstructed scenario inputs. Do not present their dirty-source metadata as
+final clean-run provenance. The archived inputs were also used by Josh when
+checking the final artifacts. Submission-package reproduction remains under
+#30; report and submission acceptance are separate. This archive does not
+replace or reopen the already completed integration work.

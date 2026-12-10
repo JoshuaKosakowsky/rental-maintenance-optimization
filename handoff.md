@@ -1,26 +1,224 @@
 # Current handoff
 
-## December 8 — Supplemental workbook verification and Izzy handoff
+## December 9 — Supplemental evidence reconciliation for PR #45
 
-Branch: `codex/19-workbook-verification-evidence`. Refs #14, #16, #19, #23, #44.
-Issue #14 now records the 40-job scope. Dora's actual DOCX already matches the
-workbooks and scope, so no Office files were edited. The source combination
-uses #34 at `60c0047`, exact runner/test overrides from #44 at `b5536da`, and
-Josh's unchanged #36 checker at `7e8e5a7`.
+Branch: `codex/19-workbook-verification-evidence`. Refs #16, #19, #23, #45.
+Reconciled against main `e279cb3`, preserving the newer #34 intake and #44 final
+integration handoffs and individual AI-use disclosures. Retained December 8
+candidate inputs, outputs and source hashes as historical supplemental evidence;
+none are relabeled as the final clean integrated run. Removed the obsolete
+smoke-test handoff snippet: `tests/test_integration.py` already merged with #44.
 
-Windows/Python 3.12.14/Gurobi 13.0.3: 90 candidate tests plus one real-workbook
-CLI smoke test passed; Ruff lint/format passed. All six real-workbook outputs
-passed independent feasibility/cost checks; deliberate $1 objective errors were
-rejected. The two base methods completed identical job IDs. Source hashes,
-metadata, assignments, utilization and limitations are in the
-[verification record](docs/workbook-verification-2026-12-08.md).
+The [historical record](docs/workbook-verification-2026-12-08.md) now links
+Josh's [final artifact verification](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+for Izzy's clean producing commit `d1931b1`. That final check is a separately
+reported team result, not a new final-verification claim by this contributor.
+Submission-package reproduction remains separately tracked under #30.
 
-This evidence PR contains documentation and saved synthetic outputs only, not
-runner/checker implementation changes. The published metadata labels its two
-source overrides and normalizes only local file path labels. Do not describe it
-as final clean-main execution. #34 review/merge, #44 clean integration/rerun,
-Josh's final artifact check and report acceptance remain pending. Original
-course documents, license credentials and machine profiles stay outside Git.
+No model, runner, configuration, dependency, Office file, numerical artifact,
+reviewer policy or review authority changes. This revision still requires
+current-head CI and fresh eligible independent review. Local checks on Windows,
+Python 3.12.14, uv 0.12.19 and Gurobi 13.0.3 passed: locked synchronization,
+91 tests (workspace temporary directory), Ruff lint, formatting (46 files), both
+requirements exports, repository checks (80 files), staged whitespace and all
+six archived results through the unchanged independent checker. All retained
+numerical artifacts match the prior PR #45 bytes; only documentation changed.
+
+## December 8 — Final numerical experiment integration
+
+Branch: `feat/23-integrated`. Refs #23, #24, PR #44.
+
+### Integration
+
+- Workbook loader PR #38 merged at `dbd2687`.
+- Scope documentation PR #39 merged at `cd06c17`.
+- Finalized dataset and report draft PR #34 merged at `3a71e03`
+  following eligible review and seven passing CI checks.
+- Synchronized the numerical experiment branch with main at `c4db7e1`
+  without merge conflicts.
+- Incorporated the previously developed real XLSX-to-runner integration
+  smoke test from `ad3291a` at integrated commit `d1931b1`.
+- Published the integrated implementation to PR #44.
+
+### Automated verification
+
+Verified on Windows using Python 3.12.14 and Gurobi 13.0.3:
+
+- Locked dependency synchronization: all 16 packages checked.
+- All 91 automated tests passed in 8.33 seconds.
+- Real XLSX-to-runner smoke test passed individually.
+- Ruff linting passed.
+- Ruff formatting passed for all 45 files.
+- Repository validation passed for 67 files.
+- Git whitespace checks passed.
+
+The initial dependency synchronization encountered a Windows access-denied
+error during package replacement. A subsequent uv run repaired the
+installation, and locked synchronization passed before the full test suite.
+No application or test code changes were required.
+
+### Final numerical execution
+
+Producing commit: `d1931b1605aa58a094bba8779c21f2d6134b82f8`.
+
+Execution timestamp: `2026-12-09T00:38:07.929607+00:00`
+(December 8, 2026, Mountain Time).
+
+The Git working tree was clean during execution.
+
+From the repository root:
+
+```bash
+uv sync --locked
+uv run --locked python -m rental_maintenance.run --config configs/scenarios.toml --output outputs/final_experiment_01
+```
+
+Solver settings:
+
+- Relative MIP gap tolerance: 0.01%.
+- Random seed: 0.
+- Threads: 1.
+
+Input workbook: `data/base/rental_maintenance_data_40_jobs.xlsx`.
+
+Workbook SHA-256:
+
+`5d10d19d6d9f2e8a692e3845d89b82b32625f9e07cf4ee24286d53cfccfd424a`
+
+Configuration: `configs/scenarios.toml`.
+
+Configuration SHA-256:
+
+`b72730ce18a172f403dcc7f6c10a9499547c9acedde0f9fc699b601e106611c1`
+
+### Final experiment results
+
+All costs are in USD.
+
+| Scenario | Status | Objective | Cash expense | Deferral penalty | Completed | Deferred |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Greedy base | GREEDY_FEASIBLE | 10,794 | 8,761 | 2,033 | 29 | 11 |
+| Optimized base | OPTIMAL | 10,792 | 8,759 | 2,033 | 29 | 11 |
+| Contractor C unavailable | OPTIMAL | 11,475 | 8,850 | 2,625 | 25 | 15 |
+| Additional urgent repairs | OPTIMAL | 11,334 | 9,301 | 2,033 | 31 | 11 |
+| Lower penalties | OPTIMAL | 10,228.75 | 8,260 | 1,968.75 | 25 | 15 |
+| Higher penalties | OPTIMAL | 11,163 | 9,598 | 1,565 | 33 | 7 |
+
+Four optimization scenarios returned zero reported optimality gaps.
+The higher-penalty scenario returned an objective bound of 11,162.50
+and an optimality gap of approximately 0.00448%, within the configured
+0.01% tolerance.
+
+All six objective values, cost breakdowns, workload summaries, and
+contractor utilization results matched the preliminary execution.
+Direct comparisons of the assignment and contractor utilization CSV
+files returned no differences. Workbook and configuration hashes
+also matched.
+
+### Contractor workload
+
+All values represent assigned labor hours.
+
+| Scenario | Contractor A | Contractor B | Contractor C | Total overtime |
+| --- | ---: | ---: | ---: | ---: |
+| Greedy base | 50 | 46 | 29 | 0 |
+| Optimized base | 50 | 46 | 29 | 0 |
+| Contractor C unavailable | 65 | 50 | 0 | 15 |
+| Additional urgent repairs | 50 | 49 | 32 | 0 |
+| Lower penalties | 50 | 46 | 19 | 0 |
+| Higher penalties | 50 | 50 | 39 | 0 |
+
+Contractor A's 65 assigned hours in the contractor-unavailability
+scenario consist of 50 regular hours and 15 overtime hours.
+
+### Numerical findings for the report
+
+- The greedy and optimized base cases complete identical repair IDs.
+  Optimization reduces repair payments and the modeled objective by $2,
+  approximately 0.019% of the greedy objective.
+- The optimized base case reassigns J27 from Contractor A to Contractor C
+  and J35 from Contractor C to Contractor A. Total contractor workloads
+  and deferral outcomes remain unchanged.
+- Contractor C's unavailability increases the modeled objective by $683,
+  increases cash expenses by $91, and results in four additional
+  deferred repairs. Contractor A uses 15 overtime hours.
+- The additional urgent repairs, J41 and J42, are completed without
+  displacing previously completed repairs or requiring overtime.
+  Cash expenses and the modeled objective increase by $542.
+- Lower deferral penalties reduce cash expenses by $499 but increase
+  deferred repairs from 11 to 15 and deferred hours from 40 to 50.
+- Higher deferral penalties increase cash expenses by $839 while reducing
+  deferred repairs from 11 to 7 and deferred hours from 40 to 26.
+- Comparisons across penalty settings reflect different objective weights
+  and should not be interpreted as directly comparable savings.
+- Cash expenses include repair payments and overtime surcharges.
+  Deferral penalties represent assumed modeled costs rather than
+  immediate cash payments.
+
+### Published artifacts and remaining acceptance
+
+Final artifacts were published in
+[issue #23](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23):
+
+- `summary.csv`
+- `assignments.csv`
+- `contractor_utilization.csv`
+- `run_metadata.json`
+
+Machine-specific input and configuration paths were normalized to
+repository-relative paths in the publication metadata. Original numerical
+results, provenance hashes, and local output files were preserved.
+
+Preliminary results were reproduced by Josh and Dora before the final
+integrated execution. Independent verification of the published final
+artifacts remains tracked under #19.
+
+The README execution instructions and Izzy's AI-use disclosure have been
+updated. The numerical analysis remains applicable because the final
+results match the preliminary execution.
+
+Final independent verification, current-head PR review, report integration,
+and submission acceptance remain separate from this implementation handoff.
+
+## December 8 — PR #34 dataset documentation reconciliation
+
+Branch: `codex/14-dora-draft-inputs`. Refs #14, #15, #16.
+PR #39 merged first at `cd06c17` on December 8. Its squash tree matches the
+reviewed scope head `545ff9c`. The branch was refreshed against the actual
+main commit, retaining the reconciled data docs and all original Office bytes.
+
+Merged the current #39 scope branch (including main's loader/model/benchmark)
+into the input-intake branch and resolved README, data README and handoff
+conflicts. Preserved existing scope, loader security/verification notes and
+implementation handoffs. Added Priority semantics, explicit base/addition
+selection, pooled capacity, cost units, synthetic-value rationale, and the
+relationship between the outage workbook and configured transformations.
+Updated file links, report notes and AI assistance disclosure. No solver,
+configuration, dependency, workbook or Word-draft changes relative to #39 plus
+the original #34 intake files.
+
+Checks on Windows, Python 3.12.14, uv 0.12.19, Gurobi 13.0.3:
+
+- Locked dependency synchronization passed with workspace-local cache and an
+  explicit pinned Python path. The initial managed-Python link creation failed
+  under sandbox permissions; selecting the downloaded interpreter resolved setup.
+- `ruff check .` and `ruff format --check .` passed (44 files formatted).
+- Initial `pytest` had 44 passes and 28 temporary-directory setup errors under
+  the sandbox temp path. Rerunning with a writable workspace `--basetemp` passed
+  all 72 tests; no test or application changes were needed.
+- `scripts/check_requirements.py`: both hashed exports match uv.lock.
+- `scripts/check_repository.py`: passed for 66 files.
+- Both workbook validation CLI runs: 42 jobs, 3 companies, 77 quotes, zero
+  jobs without quotes. Input selection remains the runner's responsibility.
+- All three Office files match their original #34 bytes at `2b8991ed` by SHA-256.
+- Workbook relationship, priorities, workload selection and capacity-isolation
+  assertions passed. Staged whitespace checks passed; no unresolved files remain.
+
+Dependency #39 merged first. Following fresh CI and eligible independent
+review, PR #34 was approved and merged at `3a71e03` on December 8.
+The original contributor did not approve their own reconciliation.
+Subsequent numerical integration and execution are documented above.
+Final independent verification and report acceptance remain separate.
 
 ## Repository foundation
 
@@ -177,10 +375,26 @@ PR #38 was merged into main at `dbd2687`.
 
 ## Remaining integration work
 
-- Finalize dataset review and merge PR #34.
-- Synchronize the numerical experiment runner in PR #44 with main.
-- Include the existing XLSX-to-runner integration smoke test.
-- Reproduce all six numerical experiments from the integrated checkout.
-- Publish numerical outputs and metadata for independent verification under
-  #19 and #23.
-- Finalize the numerical report and README execution instructions under #24.
+### Completed
+
+- [x] Finalize dataset review and merge PR #34.
+- [x] Synchronize PR #44 with main.
+- [x] Incorporate the real XLSX-to-runner smoke test.
+- [x] Pass all 91 automated tests and repository checks.
+- [x] Execute all six final numerical experiments.
+- [x] Compare final and preliminary numerical results.
+- [x] Publish numerical outputs and metadata under #23.
+- [x] Update README execution instructions and Izzy's AI-use disclosure.
+- [x] Record final numerical integration and reproducibility evidence.
+
+### Pending
+
+- [ ] Commit and publish final integration documentation.
+- [ ] Independent verification of final numerical artifacts under #19.
+- [ ] Finalize the numerical report verification statement under #24.
+- [ ] Obtain current-head CI and eligible review for PR #44.
+- [ ] Merge PR #44 after applicable acceptance requirements are met.
+- [ ] Integrate, review, and assemble the final Track A submission.
+
+The implementation and final numerical execution are complete.
+Final review, independent verification, and report acceptance remain pending.
