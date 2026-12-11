@@ -9,19 +9,11 @@ are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
 are reported separately from deferral penalties. Data are synthetic; exact
 appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status:** The optimization model, fixed-order greedy benchmark,
-and XLSX workbook loader have been implemented through PRs #40, #41, and #38.
-The finalized synthetic workbooks and draft problem/data section were merged
-through PR #34; see the [data documentation](data/README.md).
+**Current status:** The optimization model, fixed-order greedy benchmark, XLSX workbook loader, and integrated numerical experiment runner have been implemented. All six numerical experiments were successfully executed using the finalized synthetic inputs and independently verified.
 
-The integrated numerical experiment runner has completed all six experiments
-using the finalized inputs. All 91 automated tests passed, including the
-real XLSX-to-runner integration smoke test. Final results and supporting
-artifacts have been published under #23 for independent verification.
-Final review and merge of #44, independent solution verification under #19,
-and report completion under #24 remain pending.
+On December 10, 2026, Izzy Racine reproduced all six numerical experiments from a freshly downloaded repository ZIP using the documented README instructions. All 91 automated tests passed, both Excel workbooks validated successfully, and all numerical summary results and contractor utilization records matched the published results.
 
-Passing CI does not establish completion of the analysis or report.
+Clean-environment reproduction is documented in issue #30. Final submission-package acceptance remains subject to team confirmation.
 
 ## Start here
 
@@ -273,6 +265,27 @@ hours, overtime, and objective calculations are tracked under issue #19.
 
 See [reproducibility](docs/reproducibility.md) and [handoff](handoff.md)
 for additional implementation and verification evidence.
+
+### Clean-Environment Reproduction
+
+On December 10, 2026, Izzy Racine reproduced the numerical experiments from a freshly downloaded repository ZIP using Windows, Python 3.12.14, uv 0.12.19, and Gurobi 13.0.3.
+
+The reproduction confirmed:
+
+- Successful installation of all locked dependencies.
+- All Ruff linting and formatting checks passed.
+- All 91 automated tests passed.
+- Repository validation passed for 80 files.
+- Both Excel workbooks validated successfully.
+- All six numerical objective values matched the published results exactly.
+- All financial summary metrics, repair completion and deferral counts, and contractor utilization records matched.
+- All five optimization scenarios satisfied the documented 0.01% relative optimality tolerance.
+- All four expected numerical output files were generated.
+- Input SHA-256 checksums were recorded.
+
+No missing dependencies, required inputs, or blocking reproduction instructions were encountered.
+
+Additional verification details are documented in [issue #30](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/30).
 
 ## Team and review
 
