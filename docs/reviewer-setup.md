@@ -13,16 +13,16 @@ in the reference arrangement. Write access is not a technical prohibition on
 editing branches; the separately restricted reviewer broker must expose only
 review/read/merge tools. Main protections provide an additional server-side gate.
 See [repository setup](repository-setup.md) for access and protection evidence.
-The remaining PC setup is tracked in [issue #12](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/12).
+Optional PC setup was retired from the course workload in [issue #12](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/12).
 
-## Windows operator setup remains to be verified
+## If the operator enables the optional Windows reviewer
 
 The referenced `operations-reviewer` profile and its broker are configured for
 the other repository. This setup task does not modify Joshua's Windows machine,
 reuse its repository allowlist blindly, or claim that its runtime now supports
 this project. Cloning this repo does not install or launch an AI agent.
 
-On the Windows PC, an authorized operator must:
+Before using that profile for this repo, the operator must:
 
 1. Confirm the accepted JoshKozy identity in the separate reviewer profile.
 2. Configure a dedicated or explicitly scoped reviewer connection for

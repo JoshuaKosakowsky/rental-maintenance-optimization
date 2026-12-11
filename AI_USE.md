@@ -12,7 +12,7 @@ Verification evidence for the setup is recorded in `docs/repository-setup.md` an
 
 Joshua used Codex to organize Dora's supplied workbooks and draft section,
 check their consistency, and document the proposed scope and file provenance.
-The Office files are byte-for-byte copies. Dora's AI-use statement for her
+PR #34 preserved the supplied Office files byte for byte. Dora's AI-use statement for her
 dataset and writing is included in her [draft section](reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx).
 
 ## Automated reviewer disclosure
@@ -26,7 +26,7 @@ The reviewer never writes code or modifies project files. Its Windows runtime mu
 | Member | AI tools | Major AI assistance | Verification and validation |
 | --- | --- | --- | --- |
 | Dora | ChatGPT | Synthetic data preparation, assumptions, draft editing, preliminary checks and Phase 1 scope documentation. | Phase 1 compared existing GitHub documentation with Dora's transferred project context and confirmation of prior team discussions; workbook and solver verification are tracked separately. |
-| Josh | OpenAI Codex | Foundation assistance described above; additional contributions to be documented by Josh. | Repository setup and CI verification; additional model and verification evidence to be documented by Josh. |
+| Josh | GPT-6.2 Sol and GPT-6.2 Astra in OpenAI Codex | Repository setup, formulation, hand checks, and drafting the model and verification sections. | Compared solver and benchmark outputs with hand calculations and independently checked assignments, hours, and costs. |
 | Izzy | ChatGPT (GPT-6.2) | Assisted with development of the Python/Gurobi optimization model (#21), fixed-order greedy benchmark (#22), workbook integration and numerical experiment runner (#23), automated tests, reproducibility metadata, debugging, code review, documentation conflict resolution, numerical interpretation, and report editing. | Reviewed generated code against the mathematical formulation and project requirements. Compared small examples with manually calculated expected results, independently tested workbook loading and data integrity, and inspected dataset files for privacy concerns. Executed all six final numerical experiments from clean integrated commit d1931b1. All 91 automated tests passed, including the real XLSX-to-runner integration smoke test. Ruff linting, formatting, and repository validation passed. Final objective values, repair assignments, contractor utilization, and input checksums matched the preliminary execution. Preliminary numerical results were also reproduced by team members. Final artifacts were published under #23 for independent verification under #19. |
 | Anete | To be supplied by Anete | To be supplied by Anete | To be supplied by Anete |
 
@@ -64,6 +64,29 @@ smoke-test handoff is superseded by the integration test merged through #44.
 Dora also used Codex to reconcile this evidence-only PR after #34/#44 merged,
 retain newer implementation disclosures and remove the obsolete test snippet.
 This is AI-assisted contributor verification, not independent human approval.
+
+## Model and verification report draft
+
+Josh used GPT-6.2 Sol and GPT-6.2 Astra in OpenAI Codex to draft the mathematical model and verification
+sections from [PR #35](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/35)
+and [PR #36](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/36).
+Codex checked the notation against the working scope and formulation, ran
+Izzy's optimizer and greedy benchmark on synthetic examples, and used an
+independent checker to recompute feasibility and costs from the inputs.
+The [baseline comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
+and [expanded checker evidence](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7363931384)
+support the report tables. Automated PR reviews acting for Josh were AI-assisted.
+
+Codex checked the ten small-case outputs and audited the four published files from Izzy’s integrated run. It compared the workbook and configuration hashes, applied the independent checker to each scenario, and reconciled all three CSV tables with the raw results. [Final verification record](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+
+Codex expanded the report’s mathematical formulation using the merged solver and workbook definitions. The review checked the base model dimensions, company capacities, and J01 and J03 coefficients against the base inputs. The J03 overtime comparison is an illustration with other assignments held fixed.
+
+Josh used Codex to incorporate his report section into the Word draft and format
+the equations for editing in Word.
+
+## Track A submission instructions
+
+Codex helped Joshua reconcile the Track A team instructions with the syllabus and final-deliverables list.
 
 ## Final AI-use statement
 

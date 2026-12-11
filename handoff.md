@@ -238,6 +238,12 @@ Start at the [README](README.md) and
   [issue #12](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/12).
 - [Setup evidence](docs/repository-setup.md) links checks and live GitHub controls.
 
+## Model and verification sections
+
+Anete can integrate [Josh’s model and verification sections](reports/sections/josh-model-and-verification.md), including the five hand cases and the final workbook comparison. The independent checker at `4939a49` accepted all six published results from `d1931b1`. All 242 job outcomes, 18 contractor records and six summaries reconciled. [Izzy’s four published files](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23#issuecomment-7536157224) · [Josh’s verification on #19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+
+To reproduce the workbook checks, use the six JSON inputs under `reports/verification/2026-12-08/independent_inputs` from PR #45 at `723dce0` and the published `run_metadata.json`. In the checker checkout, run `uv run --locked python scripts/check_project_result.py <scenario-input.json> <run_metadata.json>` for each input. The clean submission-package check is tracked on #30.
+
 ## November 28 — Scope documentation handoff
 
 Branch: `codex/7-update-project-scope`. Refs #1, #7, #8, #9.
@@ -397,4 +403,18 @@ PR #38 was merged into main at `dbd2687`.
 - [ ] Integrate, review, and assemble the final Track A submission.
 
 The implementation and final numerical execution are complete.
-Final review, independent verification, and report acceptance remain pending.
+The [final workbook verification](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506) passed. Anete is reviewing the report section in #37.
+
+## December 8 — Track A submission
+
+Use [the submission checklist](docs/submission-checklist.md) to assemble the paper, code, data, README and brief AI-use statement. The six final runs from merged PR #44 were independently checked in [#19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506). Use #30 for the final check from the files intended for submission.
+
+## December 10 — Report formulation for integration
+
+PR #37 includes a main-text explanation and an appendix-ready formulation with the objective, domains, constraints, workbook examples, and scenario changes. The verified results remain in the same section. Anete can copy the mathematical model into the body and the detailed formulation into the appendix.
+
+PR #37 reconciles main at `d6dd146` with the reviewed report at `c44e604`.
+The Word and Markdown files match the reviewed Git blobs. Both AI-use
+disclosures are present. Local checks passed on this reconciliation, including
+91 tests, Ruff lint and formatting, both dependency exports, repository
+validation and whitespace checks. Anete's review is tracked on #37.

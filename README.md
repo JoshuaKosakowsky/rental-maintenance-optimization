@@ -9,11 +9,19 @@ are mandatory; eligible lower-priority repairs may be postponed. Cash expenses
 are reported separately from deferral penalties. Data are synthetic; exact
 appointments, routing, individual schedules, and emergency dispatch are excluded.
 
-**Current status:** The optimization model, fixed-order greedy benchmark, XLSX workbook loader, and integrated numerical experiment runner have been implemented. All six numerical experiments were successfully executed using the finalized synthetic inputs and independently verified.
+**Current status:** The optimization model, fixed-order greedy benchmark,
+and XLSX workbook loader have been implemented through PRs #40, #41, and #38.
+The finalized synthetic workbooks and draft problem/data section were merged
+through PR #34; see the [data documentation](data/README.md).
 
-On December 10, 2026, Izzy Racine reproduced all six numerical experiments from a freshly downloaded repository ZIP using the documented README instructions. All 91 automated tests passed, both Excel workbooks validated successfully, and all numerical summary results and contractor utilization records matched the published results.
-
-Clean-environment reproduction is documented in issue #30. Final submission-package acceptance remains subject to team confirmation.
+The integrated numerical experiment runner has completed all six experiments
+using the finalized inputs. All 91 automated tests passed, including the
+real XLSX-to-runner integration smoke test. Final results are in [#23](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23).
+Josh independently verified the six runs from merged PR #44 and posted the
+[comparison in #19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506).
+Use these results for the numerical section in #24 and the integrated paper in #26.
+The README and experiment results were also checked on December 10, 2026, from a
+fresh repository ZIP. See [clean-environment reproduction](#clean-environment-reproduction).
 
 ## Start here
 
@@ -49,8 +57,7 @@ rental-maintenance-optimization/
 ├── docs/                   Requirements, formulation, verification, team guidance
 ├── reports/
 │   ├── sections/           Each member's polished writing
-│   ├── figures/            Selected figures with their producing run recorded
-│   └── presentation/       Recording outline and speaking assignments
+│   └── figures/            Figures for the report appendix
 ├── scripts/                Repository checks and source-package helpers
 ├── outputs/                Generated analysis results, ignored by Git
 ├── dist/                   Generated source archives, ignored by Git
@@ -266,39 +273,30 @@ hours, overtime, and objective calculations are tracked under issue #19.
 See [reproducibility](docs/reproducibility.md) and [handoff](handoff.md)
 for additional implementation and verification evidence.
 
-### Clean-Environment Reproduction
+### Clean-environment reproduction
 
-On December 10, 2026, Izzy Racine reproduced the numerical experiments from a freshly downloaded repository ZIP using Windows, Python 3.12.14, uv 0.12.19, and Gurobi 13.0.3.
+On December 10, 2026, Izzy Racine extracted a fresh repository ZIP on Windows and
+created a new virtual environment with Python 3.12.14, uv 0.12.19, and Gurobi
+13.0.3. Locked dependency installation, Ruff linting and formatting, all 91 tests,
+repository validation, and validation of both Excel workbooks passed. She ran the
+analysis command above. The [rehearsal record in #30](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/30#issuecomment-7610252195)
+shows exact objective matches for the greedy and optimized base runs, contractor
+outage, added urgent repairs, and lower deferral penalties.
 
-The reproduction confirmed:
-
-- Successful installation of all locked dependencies.
-- All Ruff linting and formatting checks passed.
-- All 91 automated tests passed.
-- Repository validation passed for 80 files.
-- Both Excel workbooks validated successfully.
-- All six numerical objective values matched the published results exactly.
-- All financial summary metrics, repair completion and deferral counts, and contractor utilization records matched.
-- All five optimization scenarios satisfied the documented 0.01% relative optimality tolerance.
-- All four expected numerical output files were generated.
-- Input SHA-256 checksums were recorded.
-
-No missing dependencies, required inputs, or blocking reproduction instructions were encountered.
-
-Additional verification details are documented in [issue #30](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/30).
+The [final independent verification in #19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+covers all six published scenarios, including higher deferral penalties. Issue #30
+tracks acceptance of the assembled submission package.
 
 ## Team and review
 
 | Member | Responsibility |
 | --- | --- |
-| Dora | Problem, data and assumptions; recording coordination |
+| Dora | Problem, data and assumptions |
 | Josh | Formulation and independent verification; collaborate with Izzy |
 | Izzy | Python implementation, experiments, results, README |
 | Anete | Recommendations, limitations, report integration, submission assembly |
 
-Everyone supplies their own polished section, AI-use notes, and recording segment,
-and reviews the final package. Joshua will invite classmates separately. Human
-lead names are recorded in issues; unknown GitHub handles are not guessed.
+Everyone supplies their written section and AI-use notes and reviews the final package.
 
 **JoshKozy is a fully AI code reviewer operated for Joshua. It does not write
 code or modify project files.** It may review and merge eligible PRs through a
@@ -314,9 +312,8 @@ AI-assisted contributions and their verification are documented in
 ## Deliverables and license
 
 Track A requires a 10–12-page double-spaced analytical report, reproducible Python
-code and data, a short README, and a brief AI-use statement. The general
-instructions/rubric also require a recording; confirm Track A's format with the
-instructor. [The submission checklist](docs/submission-checklist.md) includes the
+code and data, a short README, and a brief AI-use statement. Put tables, graphs, and computer output in the appendix and refer to them from the report.
+[The submission checklist](docs/submission-checklist.md) includes the
 appendix limit and final review steps. Required files go to Canvas; a GitHub link
 only supplements them.
 

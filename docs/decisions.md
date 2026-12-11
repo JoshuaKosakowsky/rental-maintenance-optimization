@@ -13,9 +13,6 @@ Proposal comments are transferred verbatim into relevant GitHub issues for revie
 | Reviewer | Owner approved fully AI JoshKozy review and eligible merges, with no file/code writing |
 | Overtime | Included: pooled regular capacity plus capped overtime, charged only for assigned hours exceeding regular capacity |
 | Repair priority | Priority 1 mandatory; priorities 2 and 3 may defer when eligible, with higher and lower assumed penalties respectively; urgent issues stabilized before planning |
-| November 28 writing deadline | Original date retained; Thanksgiving adjustment remains for team review |
-| Track A recording | Required by general instructions/rubric; instructor must clarify format/duration |
-| Course-grade share | Instructor PDF says both 20% and 15%; seek clarification |
 | Objective | Minimize repair payments + overtime surcharges + deferral penalties; report cash expenses separately |
 | Experiments | Normal 40 jobs; C unavailable; two additional urgent jobs under normal availability; separate optional penalty changes of -25% and +25% |
 | Actual data and detailed schema | Synthetic inputs prepared outside Git per Dora; schema and file review remain team tasks |

@@ -48,9 +48,9 @@ eligible confirming review.
 ## Shared ownership and decisions
 
 The proposal assigns leads; it does not make Anete responsible for writing other
-members' sections. Everyone provides their own AI-use notes and recording segment.
+members' sections. Everyone provides their own AI-use notes.
 Agree on data schema and interfaces before dependent coding. Do not build against
-assumed unmerged changes. Record overtime, priority, recording, and schedule
+assumed unmerged changes. Record overtime, priority, and schedule
 decisions in their issues and summarize adopted outcomes in `docs/decisions.md`.
 
 Use Project Status for Backlog, Ready, In progress, In review, and Done. Labels
