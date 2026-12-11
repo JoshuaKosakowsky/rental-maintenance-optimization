@@ -275,17 +275,22 @@ for additional implementation and verification evidence.
 
 ### Clean-environment reproduction
 
-On December 10, 2026, Izzy Racine extracted a fresh repository ZIP on Windows and
-created a new virtual environment with Python 3.12.14, uv 0.12.19, and Gurobi
-13.0.3. Locked dependency installation, Ruff linting and formatting, all 91 tests,
-repository validation, and validation of both Excel workbooks passed. She ran the
-analysis command above. The [rehearsal record in #30](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/30#issuecomment-7610252195)
-shows exact objective matches for the greedy and optimized base runs, contractor
-outage, added urgent repairs, and lower deferral penalties.
+On December 10, 2026, Izzy Racine extracted a fresh repository ZIP at
+`d6dd146e27a4c2aec01eb48345c4299927cc4636` on Windows and created a new virtual
+environment with Python 3.12.14, uv 0.12.19, and Gurobi 13.0.3. Locked dependency
+installation, Ruff linting and formatting, all 91 tests, repository validation,
+and validation of both Excel workbooks passed. She ran the analysis command above
+and reproduced all six published objective values exactly. All five optimization
+runs satisfied the documented 0.01% relative gap tolerance.
+The [rehearsal in #30](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/30#issuecomment-7610252195)
+records setup and validation. The [reproduction evidence](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/pull/50#issuecomment-7610435801)
+records the exact ZIP revision, all six objective comparisons, the input and
+configuration SHA-256 hashes, and all four generated output files.
 
 The [final independent verification in #19](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
-covers all six published scenarios, including higher deferral penalties. Issue #30
-tracks acceptance of the assembled submission package.
+covers all six published scenarios and reconciles the numerical summaries and
+contractor utilization. Issue #30 tracks acceptance of the assembled submission
+package.
 
 ## Team and review
 
