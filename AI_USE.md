@@ -67,6 +67,8 @@ support the report tables. Automated PR reviews acting for Josh were AI-assisted
 
 Codex checked the ten small-case outputs and audited the four published files from Izzy’s integrated run. It compared the workbook and configuration hashes, applied the independent checker to each scenario, and reconciled all three CSV tables with the raw results. [Final verification record](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
 
+Codex expanded the report’s mathematical formulation using the merged solver and workbook definitions. The review checked the base model dimensions, company capacities, and J01 and J03 coefficients against the base inputs. The J03 overtime comparison is an illustration with other assignments held fixed.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.

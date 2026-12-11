@@ -2,36 +2,11 @@
 
 ## Mathematical model
 
-Each week the property manager decides which company will complete each repair and which eligible repairs to carry forward. The base workload contains 40 repairs across 20 houses. Companies A, B and C each supply a pool of weekly labor hours. The workbook gives one duration per repair and a price for each company that quoted it. A company can receive a repair only if it provided a valid quote. [Workbook assumptions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/60c0047b9964c00a412158d27ea3e6e1f226c3fd/data/README.md)
+The property manager has one week to allocate 40 repairs across 20 houses to companies A, B and C. Each repair takes a fixed number of labor hours, whichever company does it. A quote makes a company eligible for that repair and sets the price for completing the whole job. The model chooses one quoted company for each mandatory repair. For an eligible routine or minor repair, it can instead choose to carry the job into the following week. Houses identify the properties served. Capacity is pooled within each company for the week.
 
-| Symbol | Meaning | Units or domain |
-| --- | --- | --- |
-| $J$, $C$, $E$ | Selected repairs, companies, and eligible repair–company pairs | $E\subseteq J\times C$ |
-| $D$, $v_j$ | Repairs eligible for deferral and penalty for deferring repair $j$ | Subset of $J$, dollars per deferred repair |
-| $q_{jc}$, $d_j$ | Company's quote including normal labor and materials, and repair duration common to all eligible companies | Dollars per repair, labor hours per repair |
-| $H_c$, $U_c$, $p_c$ | Regular capacity, overtime cap, and incremental overtime premium for company $c$ | Hours per week, hours per week, dollars per overtime hour |
-| $x_{jc}$, $z_j$ | Indicators for assigning repair $j$ to company $c$ and for deferring repair $j$ | Binary |
-| $y_c$ | Overtime allocated to company $c$ | Continuous labor hours |
+We minimize the sum of three dollar amounts: **accepted quotes + overtime premiums + penalties for postponed repairs**. The first two are the manager’s cash expense. The third represents the assumed consequence of leaving work unfinished for a week. Including this cost lets the manager weigh using scarce hours now against delaying an optional repair. Priority 1 work must be completed regardless of its price. For other repairs, the workbook’s deferral flag determines whether that tradeoff is available.
 
-Each repair must have exactly one outcome. Priority 1 repairs must be completed. Priority 2 and 3 repairs may be deferred only when the workbook flags them as eligible. These rules prevent the model from splitting a repair across companies or paying a penalty to skip a mandatory repair.
-
-$$
-\begin{aligned}
-\sum_{c:(j,c)\in E}x_{jc}+z_j &= 1 && (j\in J),\\
-z_j &= 0 && (j\in J\setminus D),\\
-\sum_{j:(j,c)\in E}d_jx_{jc} &\le H_c+y_c && (c\in C),\\
-0\le y_c &\le U_c && (c\in C).
-\end{aligned}
-$$
-
-The last two constraints require each company to cover its assignments with its own regular and overtime hours. Cash expense $K$ consists of quote payments plus overtime premiums. The objective adds the assumed cost of deferring eligible work. With positive premiums, the least-cost plan uses overtime only for assigned hours above regular capacity.
-
-$$
-K=\sum_{(j,c)\in E}q_{jc}x_{jc}+\sum_{c\in C}p_cy_c,
-\qquad \min_{x,y,z}\left(K+\sum_{j\in D}v_jz_j\right).
-$$
-
-Five runs use the same equations. Starting from the normal 40-repair week, one run sets both of C’s capacities to zero. Another adds mandatory repairs J41 and J42 with all companies available. Two sensitivity runs multiply eligible deferral penalties by 0.75 and 1.25 separately under normal conditions. To interpret a cost difference, compare completed and deferred work alongside cash expense and total objective. [Formulation and scenario definitions](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/94955c17e6ebfcd40bf1c7ea6ba2e0dc7b7dd246/docs/formulation.md)
+The assignment and capacity decisions interact. For example, A quotes \$162 for the three-hour repair J03 and C quotes \$210. If A has already filled its regular hours and C has three regular hours available, assigning J03 to A costs another \$252 (\$162 plus three hours at \$30), assuming A has three overtime hours left. Assigning it to C costs \$210. With all other assignments held fixed, C saves \$42 despite its higher quote. The optimizer considers these choices jointly across all repairs. The [detailed formulation](#detailed-mathematical-formulation) gives the equations, their workbook inputs, and the changes used for each scenario.
 
 ## Independent verification
 
@@ -58,6 +33,62 @@ The checker also rejected deliberately damaged records with omitted mandatory re
 The independent checker verified all six results from Izzy’s integrated run at `d1931b1` against scenario inputs reconstructed from the workbook. The workbook and configuration hashes matched the producing commit. Across the six runs, all 242 assignment or deferral records and all 18 company utilization records agreed with the published results. The six summary rows reconciled to the repair payments, overtime premiums, and deferral penalties. [Published run and tables](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/23#issuecomment-7536157224) · [Independent verification and six-scenario comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
 
 The greedy and optimized base plans completed the same 29 of 40 repairs with zero overtime and the same \$2,033 deferral penalty. The optimizer reduced cash expense from \$8,761 to \$8,759, lowering the objective from \$10,794 to \$10,792. With Contractor C unavailable, the plan completed 25 repairs and used 15 overtime hours. Gurobi reported optimal solutions within the configured 0.01% relative gap tolerance for all five optimization runs. Four had a zero reported gap. In the higher-penalty run the feasible objective was \$11,163 and the solver bound was \$11,162.50, a relative gap of about 0.00448%.
+
+## Detailed mathematical formulation
+
+### Sets, inputs and decisions
+
+For a selected week, let $J$ be its repairs and $C$ its companies. The set $E\subseteq J\times C$ contains exactly the pairs with a valid quote. Write $C_j=\{c:(j,c)\in E\}$ for the companies that quoted repair $j$, and $J_c=\{j:(j,c)\in E\}$ for the repairs quoted by company $c$. Let $D\subseteq J$ contain the repairs flagged as eligible for deferral. In the supplied workbooks these are priority 2 or 3 jobs with the flag set. All priority 1 repairs are mandatory. [Workbook definitions](../../data/README.md)
+
+| Parameter | Workbook field | Interpretation and units |
+| --- | --- | --- |
+| $d_j$ | Jobs.Hours | Labor hours to complete repair $j$ once |
+| $q_{jc}$ | Quotes.Cost | Dollars quoted for the whole repair, including normal labor and materials |
+| $v_j$ | Jobs.DeferralPenalty | Assumed dollar cost of carrying eligible repair $j$ forward one week |
+| $H_c$ | Contractors.RegularHours | Regular labor hours available at company $c$ this week |
+| $U_c$ | Contractors.MaxOvertime | Maximum additional labor hours company $c$ can supply this week |
+| $p_c$ | Contractors.OvertimeSurcharge | Incremental dollars per overtime hour at company $c$ |
+
+The binary assignment variable $x_{jc}$ equals one when $c$ completes $j$. It exists only for $(j,c)\in E$. The binary variable $z_j$ equals one when repair $j$ is deferred. The continuous variable $y_c$ measures overtime hours at company $c$.
+
+### Objective and feasible assignments
+
+The following mixed-integer linear program is solved once per optimization scenario. Equation (1) measures total modeled cost in dollars for the week.
+
+$$
+\min_{x,z,y}\quad
+\underbrace{\sum_{(j,c)\in E}q_{jc}x_{jc}}_{\text{repair payments}}
++\underbrace{\sum_{c\in C}p_c y_c}_{\text{overtime premiums}}
++\underbrace{\sum_{j\in D}v_j z_j}_{\text{deferral penalties}}.
+\tag{1}
+$$
+
+$$
+\begin{aligned}
+\sum_{c\in C_j} x_{jc} + z_j &= 1 && j\in J &\qquad (2)\\
+z_j &= 0 && j\in J\setminus D &\qquad (3)\\
+\sum_{j\in J_c} d_j x_{jc} &\le H_c+y_c && c\in C &\qquad (4)\\
+0 \le y_c &\le U_c && c\in C &\qquad (5)\\
+x_{jc}\in\{0,1\} &&& (j,c)\in E &\qquad (6)\\
+z_j\in\{0,1\} &&& j\in J &\qquad (7)
+\end{aligned}
+$$
+
+Equations (2), (3), (6) and (7) give each repair exactly one outcome. For J01, only A quoted, so its row reads $x_{\mathrm{J01},A}+z_{\mathrm{J01}}=1$. Its mandatory flag fixes $z_{\mathrm{J01}}=0$. Thus A must receive the repair, adding six hours to A’s load and \$378 to repair payments. For J03 the row is $x_{\mathrm{J03},A}+x_{\mathrm{J03},C}+z_{\mathrm{J03}}=1$. Its three alternatives contribute \$162, \$210 or \$315, respectively, before overtime. A missing quote eliminates that assignment altogether. A mandatory repair with no eligible company would therefore make (2) and (3) incompatible.
+
+In (4), the left side is the company’s assigned load $L_c$ in hours. Constraints (4) and (5) place a hard ceiling of $H_c+U_c$ on that load. Since each supplied overtime rate is positive, the minimizing choice for any feasible assignment is $y_c=\max(0,L_c-H_c)$. This charges the premium only on hours above regular capacity. The first two terms of (1) then give cash expense directly. The implementation sums penalties over all jobs, which gives the same objective because (3) eliminates every mandatory job’s penalty term. [Gurobi model](../../src/rental_maintenance/model.py)
+
+### Base instance and scenario changes
+
+Selecting the 40 base repairs produces 75 quoted pairs, 10 mandatory jobs and 30 deferrable jobs. Before presolve, the implementation creates 115 binary variables (75 assignments and 40 deferrals), three continuous overtime variables, and 53 constraint rows (40 outcome equations, 10 mandatory equations and three company capacities). The solver enforces (5) through variable bounds. [Base inputs used for independent verification](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/d6dd146e27a4c2aec01eb48345c4299927cc4636/reports/verification/2026-12-08/independent_inputs/base.json)
+
+In A, B, C order, $H=(50,50,40)$, $U=(20,20,20)$ and $p=(30,35,25)$. The base workload requires 165 hours. Completing it all would require at least $165-140=25$ overtime hours across the companies. The optimizer can use fewer by deferring eligible jobs. Company-specific quotes and capacity limits still govern which repairs fit.
+
+- **C unavailable.** Keep all 40 repairs and quotes and set $H_C=U_C=0$. With positive repair durations, (4) rules out every assignment to C. Even using all available overtime, A and B together can supply only 140 hours, so at least 25 hours of repair work must be deferred in any feasible plan.
+- **Two urgent repairs added.** Restore normal company capacities and include J41 and J42, their quotes, and their required hours. Equation (3) fixes both new deferral variables at zero.
+- **Penalty sensitivity.** Starting separately from the normal base, replace $v_j$ by $0.75v_j$ or $1.25v_j$ for each $j\in D$. These changes affect the objective while leaving the feasible assignments and contractor prices unchanged.
+
+These four alternatives and the base produce five optimization runs. The sixth result is the fixed-order greedy benchmark on the same base inputs.
 
 ---
 
