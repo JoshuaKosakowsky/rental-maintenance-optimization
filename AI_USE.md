@@ -84,6 +84,10 @@ Codex expanded the report’s mathematical formulation using the merged solver a
 Josh used Codex to incorporate his report section into the Word draft and format
 the equations for editing in Word.
 
+## Track A submission instructions
+
+Codex helped Joshua reconcile the Track A team instructions with the syllabus and final-deliverables list.
+
 ## Final AI-use statement
 
 Before submission, combine these notes into a brief practical statement describing the AI tools used, their contributions, and how important outputs were reviewed and verified.
