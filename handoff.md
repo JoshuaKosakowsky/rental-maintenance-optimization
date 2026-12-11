@@ -1,5 +1,29 @@
 # Current handoff
 
+## December 9 — Supplemental evidence reconciliation for PR #45
+
+Branch: `codex/19-workbook-verification-evidence`. Refs #16, #19, #23, #45.
+Reconciled against main `e279cb3`, preserving the newer #34 intake and #44 final
+integration handoffs and individual AI-use disclosures. Retained December 8
+candidate inputs, outputs and source hashes as historical supplemental evidence;
+none are relabeled as the final clean integrated run. Removed the obsolete
+smoke-test handoff snippet: `tests/test_integration.py` already merged with #44.
+
+The [historical record](docs/workbook-verification-2026-12-08.md) now links
+Josh's [final artifact verification](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/19#issuecomment-7536652506)
+for Izzy's clean producing commit `d1931b1`. That final check is a separately
+reported team result, not a new final-verification claim by this contributor.
+Submission-package reproduction remains separately tracked under #30.
+
+No model, runner, configuration, dependency, Office file, numerical artifact,
+reviewer policy or review authority changes. This revision still requires
+current-head CI and fresh eligible independent review. Local checks on Windows,
+Python 3.12.14, uv 0.12.19 and Gurobi 13.0.3 passed: locked synchronization,
+91 tests (workspace temporary directory), Ruff lint, formatting (46 files), both
+requirements exports, repository checks (80 files), staged whitespace and all
+six archived results through the unchanged independent checker. All retained
+numerical artifacts match the prior PR #45 bytes; only documentation changed.
+
 ## December 8 — Final numerical experiment integration
 
 Branch: `feat/23-integrated`. Refs #23, #24, PR #44.
@@ -384,3 +408,9 @@ The [final workbook verification](https://github.com/JoshuaKosakowsky/rental-mai
 ## December 10 — Report formulation for integration
 
 PR #37 includes a main-text explanation and an appendix-ready formulation with the objective, domains, constraints, workbook examples, and scenario changes. The verified results remain in the same section. Anete can copy the mathematical model into the body and the detailed formulation into the appendix.
+
+PR #37 reconciles main at `d6dd146` with the reviewed report at `c44e604`.
+The Word and Markdown files match the reviewed Git blobs. Both AI-use
+disclosures are present. Local checks passed on this reconciliation, including
+91 tests, Ruff lint and formatting, both dependency exports, repository
+validation and whitespace checks. Anete's review is tracked on #37.
