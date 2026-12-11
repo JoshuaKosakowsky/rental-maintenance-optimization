@@ -226,6 +226,54 @@ The public repository foundation was established for team implementation.
 Start at the [README](README.md) and
 [Project](https://github.com/users/JoshuaKosakowsky/projects/3).
 
+## Formulation and hand check
+
+On December 8 the formulation branch incorporated main at `cd06c17`, including
+the scope adopted in #39. Run `uv run --locked python scripts/check_hand_example.py`
+to reproduce the $155 optimum (B/A/B), both $165 optima (B/A/A and B/A/B),
+and infeasibility when A has two hours. All three cases passed. Gurobi 13.0.3
+also matched the two worked examples: one overtime hour and $120 cash/objective
+for the mandatory repair, and $60 cash plus a $12 penalty for the $72 deferral
+objective. All 72 pytest tests passed. Dora can review the workbook mapping in
+[the formulation](docs/formulation.md) against #34. Final workbook verification
+is tracked on #19 and #23.
+
+- The [two worked examples](docs/formulation.md#two-worked-examples-for-overtime-and-deferral)
+  now give #19 independent expected values for overtime and optional deferral.
+  Both matched the assignments, hours, cash, penalties and objective returned
+  by Izzy's `solve_model` at `10e47157` with Gurobi 13.0.3. The original
+  three-case hand check, both pytest tests, and Ruff lint and format passed.
+
+- Branch `codex/17-formulation-hand-check` contains the
+  [weekly assignment formulation](docs/formulation.md) for #17 and a
+  [three-job fixture](tests/fixtures/weekly-assignment.md) for #18.
+  The formulation follows Dora's expanded scope adopted in PR #39.
+  Josh and Izzy can review assignment, deferral, pooled capacity, overtime,
+  cash expense, objective and the five scenarios together in PR #35.
+- Rechecked 3/3 hand cases and 8/8 Gurobi fixture comparisons on the demo
+  branch. A separate hand-case enumeration checked the deferral equation
+  with one mandatory case and one allowed deferral at a sample penalty.
+- Exhaustive enumeration independently checked all four eligible assignment
+  combinations against the worksheet. It confirmed a unique optimum of 155
+  dollars, two optima at 165 dollars after a quote change, and infeasibility
+  after reducing contractor A's hours. It also confirmed the fixed-order
+  greedy dead end.
+- Run `uv run --locked python scripts/check_hand_example.py` to reproduce
+  the three cases. The checker passed all three with the standard library.
+  A deliberately incorrect expected cost returned exit status 1.
+- On Windows, the locked install, Ruff lint and formatting checks, both
+  environment tests, repository checks, and both dependency export checks
+  passed. The [project solver comparison](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/issues/18#issuecomment-7363253520)
+  records the three baseline outcomes.
+- For this #17 revision, Codex compared the equations with Izzy's model at
+  `10e47157` and the scenario inputs with Dora's scope at `5c65dcf2`.
+  Ruff lint and format, pytest (2 tests), `scripts/check_repository.py`
+  and `scripts/check_hand_example.py` (3 cases) passed in the locked environment.
+  Dora and Izzy can review the updated rules. Independent checks for expanded
+  workbook results belong to #19.
+
+## Repository setup
+
 - Scope: repository layout, guidance, dependencies, CI/release workflow, planning,
   security controls, and the disclosed AI reviewer policy.
 - Planning: six parent issues, 26 native sub-issues, nine dated milestones, and
@@ -398,3 +446,8 @@ PR #38 was merged into main at `dbd2687`.
 
 The implementation and final numerical execution are complete.
 Final review, independent verification, and report acceptance remain pending.
+## December 9 — Formulation ready for workbook review
+
+Josh used Codex to reconcile #35 with main at `d6dd146` after #45 merged.
+The conflict was in AI_USE.md. The formulation, fixture and workbooks are unchanged by the reconciliation.
+On Windows, `uv run --locked python scripts/check_hand_example.py` reproduced the $155 optimum, both $165 tied assignments and the infeasible reduced-capacity case. All 91 tests passed. Ruff, repository validation and both dependency exports passed. Dora's review of the workbook rules is pending on #35.
