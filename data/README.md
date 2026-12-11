@@ -14,8 +14,10 @@ outside the public repository.
   the same Jobs and Quotes tables; C's regular and overtime capacities are zero.
 - Dora's [problem, data and assumptions draft](../reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx).
 
-These three Office files are the originals supplied in PR #34 at `2b8991ed`.
-Conflict reconciliation changes documentation only; their bytes are preserved.
+The two workbooks are the originals supplied in PR #34. The Word file on this
+report branch now incorporates Josh’s model and verification. Dora’s
+[original section](https://github.com/JoshuaKosakowsky/rental-maintenance-optimization/blob/60c0047b9964c00a412158d27ea3e6e1f226c3fd/reports/sections/Rental_Maintenance_Problem_and_Data_draft.docx)
+is available at the reviewed intake revision.
 They contain synthetic property and company identifiers, not real tenant records,
 market averages or observed contractor quotes. Dora's author metadata is retained
 in the supplied outage workbook and report draft. The draft includes AI-use notes.
